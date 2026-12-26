@@ -6,10 +6,6 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-typedef enum {
-	CONFIG_FORMAT_CONF,
-	CONFIG_FORMAT_TOML,
-} ConfigFileFormat;
 
 int config_current_file_index(void);
 const char *config_file_path_at(int index);
