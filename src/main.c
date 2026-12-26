@@ -6,7 +6,6 @@
 #include "mango/common/log.h"
 #include "mango/common/server.h"
 #include "mango/common/util.h"
-#include "mango/config/error_nag.h"
 #include "mango/config/parse.h"
 #include "mango/config/watcher.h"
 #include "mango/dispatch/bind.h"
@@ -246,7 +245,6 @@ void cleanup(void) {
 
 	ipc_cleanup();
 	config_watcher_destroy();
-	config_error_nag_destroy();
 	cleanup_listeners();
 #ifdef XWAYLAND
 	wlr_xwayland_destroy(server.xwayland);
@@ -936,7 +934,6 @@ void setup(void) {
 	server.sync_keymap = wl_event_loop_add_timer(
 		wl_display_get_event_loop(server.display), keyboard_sync_keymap, NULL);
 #endif
-	config_error_nag_init();
 }
 
 int32_t main(int32_t argc, char *argv[]) {

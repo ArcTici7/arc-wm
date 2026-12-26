@@ -15,7 +15,6 @@
 #include "mango/common/log.h"
 #include "mango/common/server.h"
 #include "mango/common/util.h"
-#include "mango/config/error_nag.h"
 #include "mango/config/error_store.h"
 #include "mango/config/watcher.h"
 #include "mango/dispatch/bind.h"
@@ -345,7 +344,6 @@ bool parse_config(void) {
 
 	bool result = parse_correct && !keybindings_conflict;
 	config_error_store_end();
-	config_error_nag_update();
 	return result;
 }
 
