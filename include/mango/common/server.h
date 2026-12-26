@@ -96,9 +96,6 @@ struct MangoServer {
 	struct wlr_foreign_toplevel_manager_v1 *foreign_toplevel_manager;
 	struct wlr_tearing_control_manager_v1 *tearing_control;
 	struct wl_listener tearing_new_object_listener;
-	struct wlr_input_method_manager_v2 *input_method_manager;
-	struct wlr_text_input_manager_v3 *text_input_manager;
-	struct mango_input_method_relay *input_method_relay;
 	struct wlr_ext_workspace_manager_v1 *ext_workspace_manager;
 	struct wl_listener ext_workspace_commit_listener;
 

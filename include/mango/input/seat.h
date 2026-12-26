@@ -135,11 +135,5 @@ void mango_relative_pointer_send_relative_motion(
 	uint64_t time_usec, double dx, double dy, double dx_unaccel,
 	double dy_unaccel);
 
-bool mango_input_method_keyboard_grab_send_key(
-	struct wlr_input_method_keyboard_grab_v2 *keyboard_grab, uint32_t time,
-	uint32_t key, uint32_t state);
-bool mango_input_method_keyboard_grab_send_modifiers(
-	struct wlr_input_method_keyboard_grab_v2 *keyboard_grab,
-	struct wlr_keyboard_modifiers *modifiers);
 
 #endif

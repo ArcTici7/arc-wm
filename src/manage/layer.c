@@ -5,7 +5,6 @@
 #include "mango/common/scene_node.h"
 #include "mango/common/server.h"
 #include "mango/common/util.h"
-#include "mango/ext-protocol/text-input.h"
 #include "mango/input/pointer.h"
 #include "mango/ipc/ipc.h"
 #include "mango/layout/arrange.h"
@@ -48,8 +47,6 @@ void layer_focus(LayerSurface *l) {
 		return;
 
 	client_focus(NULL, (FocusOpts){0});
-	mango_im_relay_set_focus(server.input_method_relay,
-							 l->layer_surface->surface);
 	client_notify_enter(l->layer_surface->surface,
 						wlr_seat_get_keyboard(server.seat));
 }

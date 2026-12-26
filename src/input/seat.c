@@ -2,7 +2,6 @@
 #include "mango/common/server.h"
 #include "mango/manage/client.h"
 #include "mango/manage/monitor.h"
-#include <wlr/types/wlr_input_method_v2.h>
 #include <wlr/types/wlr_pointer_gestures_v1.h>
 #include <wlr/types/wlr_relative_pointer_v1.h>
 #include <wlr/types/wlr_seat.h>
@@ -391,22 +390,4 @@ void mango_relative_pointer_send_relative_motion(
 	if (manager && !seat_input_is_pointer_blocked(seat))
 		wlr_relative_pointer_manager_v1_send_relative_motion(
 			manager, seat, time_usec, dx, dy, dx_unaccel, dy_unaccel);
-}
-
-bool mango_input_method_keyboard_grab_send_key(
-	struct wlr_input_method_keyboard_grab_v2 *keyboard_grab, uint32_t time,
-	uint32_t key, uint32_t state) {
-	if (!keyboard_grab)
-		return false;
-	wlr_input_method_keyboard_grab_v2_send_key(keyboard_grab, time, key, state);
-	return true;
-}
-
-bool mango_input_method_keyboard_grab_send_modifiers(
-	struct wlr_input_method_keyboard_grab_v2 *keyboard_grab,
-	struct wlr_keyboard_modifiers *modifiers) {
-	if (!keyboard_grab)
-		return false;
-	wlr_input_method_keyboard_grab_v2_send_modifiers(keyboard_grab, modifiers);
-	return true;
 }

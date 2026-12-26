@@ -9,7 +9,6 @@
 #include "mango/dispatch/bind.h"
 #include "mango/draw/title-message-bar.h"
 #include "mango/ext-protocol/foreign-toplevel.h"
-#include "mango/ext-protocol/text-input.h"
 #include "mango/input/keyboard.h"
 #include "mango/input/pointer.h"
 #include "mango/input/seat.h"
@@ -3290,8 +3289,6 @@ void client_focus(Client *c, FocusOpts opts) {
 			server.selected_monitor->sel = NULL;
 		}
 
-		// clear text input focus state
-		mango_im_relay_set_focus(server.input_method_relay, NULL);
 		mango_seat_keyboard_notify_clear_focus(server.seat);
 		check_vrr_enable(c);
 		if (server.active_constraint) {
@@ -3306,11 +3303,6 @@ void client_focus(Client *c, FocusOpts opts) {
 
 	/* Have a client, so focus its top-level wlr_surface */
 	client_notify_enter(client_surface(c), wlr_seat_get_keyboard(server.seat));
-
-	/* Set text input focus after keyboard enter, matching sway. This avoids
-	 * clients such as kitty issuing a second enable which clears the cursor
-	 * rectangle before the position is updated. */
-	mango_im_relay_set_focus(server.input_method_relay, client_surface(c));
 
 	/* Activate the new client */
 	client_activate_surface(client_surface(c), 1);

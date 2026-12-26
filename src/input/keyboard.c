@@ -4,7 +4,6 @@
 #include "mango/common/server.h"
 #include "mango/common/util.h"
 #include "mango/dispatch/bind.h"
-#include "mango/ext-protocol/text-input.h"
 #include "mango/input/device.h"
 #include "mango/input/pointer.h"
 #include "mango/input/seat.h"
@@ -856,7 +855,7 @@ void handle_keyboard_key(struct wl_listener *listener, void *data) {
 	if (hit_global) {
 		return;
 	}
-	if (!mango_im_keyboard_grab_forward_key(group, event)) {
+	{
 		// prev_seat_keyboard records the keyboard that owned the seat before
 		// this one took over, so the seat can be returned to it on destroy.
 		// Only update it when this keyboard does not already own the seat; an
@@ -884,7 +883,7 @@ void handle_keyboard_modifiers(struct wl_listener *listener, void *data) {
 	if (!group->keyboard->xkb_state)
 		return;
 
-	if (!mango_im_keyboard_grab_forward_modifiers(group)) {
+	{
 
 		// prev_seat_keyboard records the keyboard that owned the seat before
 		// this one took over, so the seat can be returned to it on destroy.

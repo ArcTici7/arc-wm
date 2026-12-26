@@ -13,7 +13,6 @@
 #include "mango/ext-protocol/ext-workspace.h"
 #include "mango/ext-protocol/foreign-toplevel.h"
 #include "mango/ext-protocol/tearing.h"
-#include "mango/ext-protocol/text-input.h"
 #include "mango/ext-protocol/xdg-activation.h"
 #include "mango/ext-protocol/xdg-output.h"
 #include "mango/input/device.h"
@@ -265,7 +264,6 @@ void cleanup(void) {
 	wlr_backend_destroy(server.backend);
 	/* Backend teardown destroys outputs and may still focus a client. Keep the
 	 * relay alive until all output destroy callbacks have completed. */
-	mango_im_relay_finish(server.input_method_relay);
 
 	wl_display_destroy(server.display);
 	/* Destroy after the wayland display (when the monitors are already
@@ -881,14 +879,6 @@ void setup(void) {
 		server.scene, config.blur_params.num_passes, config.blur_params.radius,
 		config.blur_params.noise, config.blur_params.brightness,
 		config.blur_params.contrast, config.blur_params.saturation);
-
-	/* create text_input-, and input_method-protocol relevant globals */
-	server.input_method_manager =
-		wlr_input_method_manager_v2_create(server.display);
-	server.text_input_manager =
-		wlr_text_input_manager_v3_create(server.display);
-
-	server.input_method_relay = mango_im_relay_create();
 
 	server.drm_lease_manager =
 		wlr_drm_lease_v1_manager_create(server.display, server.backend);

@@ -10,7 +10,6 @@
 #include "mango/ext-protocol/ext-workspace.h"
 #include "mango/ext-protocol/foreign-toplevel.h"
 #include "mango/ext-protocol/tearing.h"
-#include "mango/ext-protocol/text-input.h"
 #include "mango/ext-protocol/xdg-output.h"
 #include "mango/ipc/ipc.h"
 #include "mango/layout/arrange.h"
@@ -292,6 +291,16 @@ Monitor *get_monitor_nearest_to(int32_t lx, int32_t ly) {
 	double closest_x, closest_y;
 	wlr_output_layout_closest_point(server.output_layout, NULL, lx, ly,
 									&closest_x, &closest_y);
+
+static Monitor *output_from_wlr_output(struct wlr_output *wlr_output) {
+	Monitor *m = NULL;
+	wl_list_for_each(m, &server.monitors, link) {
+		if (m->wlr_output == wlr_output) {
+			return m;
+		}
+	}
+	return NULL;
+}
 
 	return output_from_wlr_output(wlr_output_layout_output_at(
 		server.output_layout, closest_x, closest_y));
