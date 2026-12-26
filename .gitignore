@@ -13,3 +13,7 @@ util.o
 
 .envrc
 .direnv
+/subprojects/*/
+/packaging/arch/src/
+/packaging/arch/pkg/
+*.pkg.tar.zst

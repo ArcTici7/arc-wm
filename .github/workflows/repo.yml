@@ -1,0 +1,53 @@
+name: pacman repo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: pacman-repo
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: cachyos/cachyos-v3:latest
+    steps:
+      - name: Install tools
+        run: pacman -Syu --noconfirm --needed base-devel git github-cli sudo
+
+      - uses: actions/checkout@v4
+
+      - name: Build package
+        run: |
+          . packaging/arch/PKGBUILD
+          pacman -S --noconfirm --needed --asdeps "${depends[@]}" "${makedepends[@]}"
+          useradd -m builder
+          chown -R builder .
+          cd packaging/arch
+          sudo -u builder env ARCWM_REL="$GITHUB_RUN_NUMBER" makepkg --nodeps --noconfirm
+
+      - name: Check the package runs with its bundled libraries
+        run: |
+          pacman -U --noconfirm packaging/arch/*.pkg.tar.zst
+          ldd /usr/bin/arcwm | tee ldd.txt
+          grep -q '/usr/lib/arcwm/libwlroots-0.20' ldd.txt
+          grep -q '/usr/lib/arcwm/libscenefx-0.5' ldd.txt
+          ! grep -q 'not found' ldd.txt
+          arcwm -v
+
+      - name: Publish to the "repo" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir out
+          cp packaging/arch/*.pkg.tar.zst out/
+          cd out
+          repo-add arcwm.db.tar.gz ./*.pkg.tar.zst
+          # Release assets cannot be symlinks.
+          cp --remove-destination arcwm.db.tar.gz arcwm.db
+          cp --remove-destination arcwm.files.tar.gz arcwm.files
+          gh release view repo >/dev/null 2>&1 || gh release create repo --title "pacman repo" --notes "Package files for pacman."
+          gh release upload repo ./* --clobber

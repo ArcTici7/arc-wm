@@ -1,0 +1,35 @@
+pkgname=arcwm
+pkgver=0.1.0
+pkgrel=${ARCWM_REL:-1}
+pkgdesc='Dwindle-focused Wayland compositor, with its own wlroots and SceneFX'
+arch=('x86_64')
+url='https://github.com/mangowm/mango'
+license=('GPL-3.0-or-later' 'MIT')
+depends=(cairo cjson glib2 glibc hwdata libdisplay-info libdrm libglvnd libinput
+  libliftoff libxcb libxkbcommon mesa pango pcre2 pixman seatd systemd-libs
+  wayland xcb-util-errors xcb-util-renderutil xcb-util-wm xorg-xwayland)
+makedepends=(git meson ninja wayland-protocols)
+options=(!lto !debug)
+_root="$startdir/../.."
+
+build() {
+  export CFLAGS="$CFLAGS -march=x86-64-v3"
+  meson setup "$srcdir/build" "$_root" \
+    --prefix=/usr --libdir=lib/arcwm --buildtype=release \
+    --wrap-mode=default --force-fallback-for=wlroots-0.20,scenefx-0.5 \
+    -Dwerror=false \
+    -Dwlroots:werror=false -Dwlroots:examples=false \
+    -Dwlroots:backends=drm,libinput -Dwlroots:renderers=gles2 \
+    -Dwlroots:allocators=gbm -Dwlroots:xwayland=enabled \
+    -Dscenefx:werror=false -Dscenefx:examples=false
+  meson compile -C "$srcdir/build"
+}
+
+package() {
+  meson install -C "$srcdir/build" --destdir "$pkgdir"
+  # Only this package uses the bundled libraries, so their dev files go.
+  rm -rf "$pkgdir/usr/include" "$pkgdir/usr/lib/arcwm/pkgconfig"
+  install -Dm644 "$_root/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$_root/subprojects/wlroots/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.wlroots"
+  install -Dm644 "$_root/subprojects/scenefx/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.scenefx"
+}
