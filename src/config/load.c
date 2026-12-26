@@ -18,7 +18,6 @@
 #include "mango/config/error_store.h"
 #include "mango/config/watcher.h"
 #include "mango/dispatch/bind.h"
-#include "mango/ext-protocol/hdr.h"
 #include "mango/input/device.h"
 #include "mango/input/keyboard.h"
 #include "mango/input/pointer.h"

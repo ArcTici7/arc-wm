@@ -559,20 +559,6 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
 		(*arg).i = parse_circle_direction(arg_value);
 	} else if (strcmp(func_name, "toggleglobal") == 0) {
 		func = toggle_global;
-	} else if (strcmp(func_name, "togglehdr") == 0) {
-		/* togglehdr[,on|off|toggle][,<monitor name>|all] */
-		func = toggle_hdr;
-		if (strcmp(arg_value, "on") == 0)
-			(*arg).i = 1;
-		else if (strcmp(arg_value, "off") == 0)
-			(*arg).i = 0;
-		else
-			(*arg).i = -1; // toggle, and the default for an empty argument
-		// "not given" is "" from the IPC path and "0" from the keybinding
-		// parser -- same rule as combine_args_until_empty().
-		bool has_name = arg_value2 && arg_value2[0] != '\0' &&
-						!(strlen(arg_value2) == 1 && arg_value2[0] == '0');
-		(*arg).v = has_name ? strdup(arg_value2) : NULL;
 	} else if (strcmp(func_name, "toggleoverview") == 0) {
 		func = toggle_overview;
 		(*arg).i = atoi(arg_value) == 1;

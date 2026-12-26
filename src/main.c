@@ -12,7 +12,6 @@
 #include "mango/draw/text-node.h"
 #include "mango/ext-protocol/ext-workspace.h"
 #include "mango/ext-protocol/foreign-toplevel.h"
-#include "mango/ext-protocol/hdr.h"
 #include "mango/ext-protocol/tearing.h"
 #include "mango/ext-protocol/text-input.h"
 #include "mango/ext-protocol/xdg-activation.h"
@@ -564,7 +563,7 @@ void setup(void) {
 						.set_mastering_display_primaries = true,
 					},
 				.render_intents = render_intents,
-				.render_intents_len = ARRAY_SIZE(render_intents),
+				.render_intents_len = LENGTH(render_intents),
 				.transfer_functions = transfer_functions,
 				.transfer_functions_len = transfer_functions_len,
 				.primaries = primaries,

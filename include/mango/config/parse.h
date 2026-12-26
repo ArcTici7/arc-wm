@@ -231,11 +231,6 @@ typedef struct {
 	float refresh;				 // Refresh rate
 	int32_t vrr;				 // variable refresh rate
 	int32_t custom;				 // enable custom mode
-	int32_t hdr;				 // enable hdr mode
-	float hdr_min_lum;			 // mastering min luminance, cd/m² (0 = unset)
-	float hdr_max_lum;			 // mastering max luminance / max_cll, cd/m²
-	float hdr_max_avg_lum;		 // max frame-average light level, cd/m²
-	int32_t hdr_force;			 // ignore EDID-derived HDR capability checks
 	char *icc;					 // ICC profile path
 	int32_t disable;			 // prefer disable
 	int32_t primary;			 // X11 (RandR) primary output for XWayland
@@ -659,7 +654,6 @@ typedef struct {
 	DecorateDrawData tabbardata;
 	DecorateDrawData title_message_bardata;
 
-	int32_t hdr_depth;
 } Config;
 
 /* Global config instance. */

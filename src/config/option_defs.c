@@ -18,7 +18,6 @@
 #include "mango/config/error_store.h"
 #include "mango/config/watcher.h"
 #include "mango/dispatch/bind.h"
-#include "mango/ext-protocol/hdr.h"
 #include "mango/input/device.h"
 #include "mango/input/keyboard.h"
 #include "mango/input/pointer.h"
@@ -368,8 +367,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->tag_carousel = atoi(value);
 	} else if (strcmp(key, "allow_tearing") == 0) {
 		config->allow_tearing = atoi(value);
-	} else if (strcmp(key, "hdr_depth") == 0) {
-		config->hdr_depth = atoi(value);
 	} else if (strcmp(key, "allow_shortcuts_inhibit") == 0) {
 		config->allow_shortcuts_inhibit = atoi(value);
 	} else if (strcmp(key, "disable_middle_paste") == 0) {
@@ -1284,11 +1281,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		rule->height = -1;
 		rule->refresh = 0.0f;
 		rule->vrr = 0;
-		rule->hdr = 0;
-		rule->hdr_min_lum = 0.0f;
-		rule->hdr_max_lum = 0.0f;
-		rule->hdr_max_avg_lum = 0.0f;
-		rule->hdr_force = 0;
 		rule->icc = NULL;
 		rule->custom = 0;
 		rule->disable = 0;
@@ -1330,19 +1322,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 					rule->refresh = CLAMP_FLOAT(atof(val), 0.001f, 1000.0f);
 				} else if (strcmp(key, "vrr") == 0) {
 					rule->vrr = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "hdr") == 0) {
-					rule->hdr = CLAMP_INT(atoi(val), 0, 1);
-				} else if (strcmp(key, "hdr_min_lum") == 0) {
-					// cd/m². OLED blacks sit well below 0.01, so the floor has
-					// to allow small fractions -- do not clamp to >= 1.
-					rule->hdr_min_lum = CLAMP_FLOAT(atof(val), 0.0f, 10000.0f);
-				} else if (strcmp(key, "hdr_max_lum") == 0) {
-					rule->hdr_max_lum = CLAMP_FLOAT(atof(val), 0.0f, 10000.0f);
-				} else if (strcmp(key, "hdr_max_avg_lum") == 0) {
-					rule->hdr_max_avg_lum =
-						CLAMP_FLOAT(atof(val), 0.0f, 10000.0f);
-				} else if (strcmp(key, "hdr_force") == 0) {
-					rule->hdr_force = CLAMP_INT(atoi(val), 0, 1);
 				} else if (strcmp(key, "icc") == 0) {
 					free(rule->icc);
 					rule->icc = strdup(val);
@@ -2639,7 +2618,6 @@ void set_value_default() {
 	config.syncobj_enable = 1;
 	config.tag_carousel = 0;
 	config.allow_tearing = TEARING_DISABLED;
-	config.hdr_depth = MANGO_RENDER_BIT_DEPTH_10;
 	config.allow_shortcuts_inhibit = SHORTCUTS_INHIBIT_ENABLE;
 	config.disable_middle_paste = 0;
 	config.allow_lock_transparent = 0;
@@ -3005,7 +2983,6 @@ void override_config(void) {
 	config.syncobj_enable = CLAMP_INT(config.syncobj_enable, 0, 1);
 	config.drag_tile_to_tile = CLAMP_INT(config.drag_tile_to_tile, 0, 1);
 	config.allow_tearing = CLAMP_INT(config.allow_tearing, 0, 2);
-	config.hdr_depth = CLAMP_INT(config.hdr_depth, 0, 2);
 	config.allow_shortcuts_inhibit =
 		CLAMP_INT(config.allow_shortcuts_inhibit, 0, 1);
 	config.disable_middle_paste = CLAMP_INT(config.disable_middle_paste, 0, 1);
