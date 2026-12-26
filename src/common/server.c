@@ -5,7 +5,6 @@
 #include "mango/input/device.h"
 #include "mango/input/keyboard.h"
 #include "mango/input/pointer.h"
-#include "mango/input/trackpad.h"
 #include "mango/ipc/ipc.h"
 #include "mango/manage/client.h"
 #include "mango/manage/layer.h"

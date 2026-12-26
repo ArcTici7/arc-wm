@@ -486,11 +486,6 @@ int32_t focus_last(const Arg *arg) {
 	return 0;
 }
 
-int32_t toggle_trackpad_enable(const Arg *arg) {
-	config.disable_trackpad = !config.disable_trackpad;
-	return 0;
-}
-
 int32_t focus_monitor(const Arg *arg) {
 	Client *c = NULL;
 	Monitor *m = NULL;

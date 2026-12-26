@@ -72,7 +72,6 @@ struct MangoServer {
 	struct wlr_output_power_manager_v1 *power_manager;
 	struct wlr_ext_image_copy_capture_manager_v1
 		*ext_image_copy_capture_manager;
-	struct wlr_pointer_gestures_v1 *pointer_gestures;
 	struct wlr_drm_lease_v1_manager *drm_lease_manager;
 	struct mango_print_status_manager *print_status_manager;
 
@@ -144,10 +143,6 @@ struct MangoServer {
 
 	struct Monitor *gesture_drive_mon;
 	bool gesture_drive_active;
-
-	uint32_t swipe_fingers;
-	double swipe_dx;
-	double swipe_dy;
 
 	bool render_border;
 

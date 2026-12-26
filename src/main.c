@@ -18,7 +18,6 @@
 #include "mango/input/device.h"
 #include "mango/input/keyboard.h"
 #include "mango/input/pointer.h"
-#include "mango/input/trackpad.h"
 #include "mango/ipc/ipc.h"
 #include "mango/layout/arrange.h"
 #include "mango/manage/misc.h"
@@ -87,7 +86,6 @@
 #include <wlr/types/wlr_output_power_management_v1.h>
 #include <wlr/types/wlr_pointer.h>
 #include <wlr/types/wlr_pointer_constraints_v1.h>
-#include <wlr/types/wlr_pointer_gestures_v1.h>
 #include <wlr/types/wlr_presentation_time.h>
 #include <wlr/types/wlr_primary_selection.h>
 #include <wlr/types/wlr_primary_selection_v1.h>
@@ -791,20 +789,6 @@ void setup(void) {
 		wlr_virtual_pointer_manager_v1_create(server.display);
 	wl_signal_add(&server.virtual_pointer_manager->events.new_virtual_pointer,
 				  &server.new_virtual_pointer_listener);
-
-	server.pointer_gestures = wlr_pointer_gestures_v1_create(server.display);
-	LISTEN_STATIC(&server.cursor->events.swipe_begin,
-				  handle_cursor_swipe_begin);
-	LISTEN_STATIC(&server.cursor->events.swipe_update,
-				  handle_cursor_swipe_update);
-	LISTEN_STATIC(&server.cursor->events.swipe_end, handle_cursor_swipe_end);
-	LISTEN_STATIC(&server.cursor->events.pinch_begin,
-				  handle_cursor_pinch_begin);
-	LISTEN_STATIC(&server.cursor->events.pinch_update,
-				  handle_cursor_pinch_update);
-	LISTEN_STATIC(&server.cursor->events.pinch_end, handle_cursor_pinch_end);
-	LISTEN_STATIC(&server.cursor->events.hold_begin, handle_cursor_hold_begin);
-	LISTEN_STATIC(&server.cursor->events.hold_end, handle_cursor_hold_end);
 
 
 	server.seat = wlr_seat_create(server.display, "seat0");

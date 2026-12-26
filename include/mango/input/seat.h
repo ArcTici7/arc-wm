@@ -51,30 +51,6 @@ void mango_seat_keyboard_send_modifiers(
 
 
 
-void mango_pointer_gestures_send_swipe_begin(
-	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
-	uint32_t time_msec, uint32_t fingers);
-void mango_pointer_gestures_send_swipe_update(
-	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
-	uint32_t time_msec, double dx, double dy);
-void mango_pointer_gestures_send_swipe_end(
-	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
-	uint32_t time_msec, bool cancelled);
-void mango_pointer_gestures_send_pinch_begin(
-	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
-	uint32_t time_msec, uint32_t fingers);
-void mango_pointer_gestures_send_pinch_update(
-	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
-	uint32_t time_msec, double dx, double dy, double scale, double rotation);
-void mango_pointer_gestures_send_pinch_end(
-	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
-	uint32_t time_msec, bool cancelled);
-void mango_pointer_gestures_send_hold_begin(
-	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
-	uint32_t time_msec, uint32_t fingers);
-void mango_pointer_gestures_send_hold_end(
-	struct wlr_pointer_gestures_v1 *gestures, struct wlr_seat *seat,
-	uint32_t time_msec, bool cancelled);
 
 void mango_relative_pointer_send_relative_motion(
 	struct wlr_relative_pointer_manager_v1 *manager, struct wlr_seat *seat,

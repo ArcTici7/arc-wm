@@ -8,7 +8,6 @@
 #include "mango/input/device.h"
 #include "mango/input/keyboard.h"
 #include "mango/input/seat.h"
-#include "mango/input/trackpad.h"
 #include "mango/ipc/ipc.h"
 #include "mango/layout/arrange.h"
 #include "mango/layout/layout.h"
@@ -29,7 +28,6 @@
 #include <wlr/types/wlr_input_device.h>
 #include <wlr/types/wlr_layer_shell_v1.h>
 #include <wlr/types/wlr_pointer_constraints_v1.h>
-#include <wlr/types/wlr_pointer_gestures_v1.h>
 #include <wlr/types/wlr_relative_pointer_v1.h>
 #include <wlr/types/wlr_seat.h>
 #include <wlr/types/wlr_virtual_pointer_v1.h>
@@ -496,16 +494,10 @@ handle_cursor_axis(struct wl_listener *listener, void *data) {
 	int32_t ji;
 	uint32_t adir;
 	double target_scroll_factor;
-	bool is_trackpad;
 	// IDLE_NOTIFY_ACTIVITY;
 	pointer_cursor_activity();
 	wlr_idle_notifier_v1_notify_activity(server.idle_notifier, server.seat);
 
-	if (check_trackpad_disabled(event->pointer)) {
-		return;
-	}
-
-	is_trackpad = pointer_is_trackpad(event->pointer);
 	mods = keyboard_hard_modifiers();
 	if (CLEANMASK(mods) == 0 && workspace_overview_handle_axis(event)) {
 		return;
@@ -516,37 +508,33 @@ handle_cursor_axis(struct wl_listener *listener, void *data) {
 	else
 		adir = event->delta > 0 ? AxisRight : AxisLeft;
 
-	if (!is_trackpad) {
-		for (ji = 0; ji < config.axis_bindings_count; ji++) {
-			a = &config.axis_bindings[ji];
-			if ((a->iscommonmode ||
-				 (a->isdefaultmode && server.key_mode.isdefault) ||
-				 (strcmp(server.key_mode.mode, a->mode) == 0)) &&
-				CLEANMASK(mods) == CLEANMASK(a->mod) && // Same modifier set
-				(a->dir == ALLDIR || adir == a->dir) &&
-				a->func) { // Wheel direction matches and a handler exists
+	for (ji = 0; ji < config.axis_bindings_count; ji++) {
+		a = &config.axis_bindings[ji];
+		if ((a->iscommonmode ||
+			 (a->isdefaultmode && server.key_mode.isdefault) ||
+			 (strcmp(server.key_mode.mode, a->mode) == 0)) &&
+			CLEANMASK(mods) == CLEANMASK(a->mod) && // Same modifier set
+			(a->dir == ALLDIR || adir == a->dir) &&
+			a->func) { // Wheel direction matches and a handler exists
 
-				keyboard_cancel_pending_release_bind();
-				if (event->time_msec - server.axis_apply_time >
-						config.axis_bind_apply_timeout ||
-					server.axis_apply_dir * event->delta < 0) {
-					a->func(&a->arg);
-					server.axis_apply_time = event->time_msec;
-					server.axis_apply_dir = event->delta > 0 ? 1 : -1;
-				} else {
-					server.axis_apply_dir = event->delta > 0 ? 1 : -1;
-					server.axis_apply_time = event->time_msec;
-				}
-				return; // If matched, do not forward this scroll event to the
-						// client.
+			keyboard_cancel_pending_release_bind();
+			if (event->time_msec - server.axis_apply_time >
+					config.axis_bind_apply_timeout ||
+				server.axis_apply_dir * event->delta < 0) {
+				a->func(&a->arg);
+				server.axis_apply_time = event->time_msec;
+				server.axis_apply_dir = event->delta > 0 ? 1 : -1;
+			} else {
+				server.axis_apply_dir = event->delta > 0 ? 1 : -1;
+				server.axis_apply_time = event->time_msec;
 			}
+			return; // If matched, do not forward this scroll event to the
+					// client.
 		}
-	} else if (pointer_process_trackpad_axis(event)) {
-		return;
 	}
 
 	target_scroll_factor =
-		is_trackpad ? config.trackpad_scroll_factor : config.axis_scroll_factor;
+		config.axis_scroll_factor;
 
 	mango_seat_pointer_notify_axis(
 		server.seat, // Forwards the scroll event to the focused client (the
@@ -903,10 +891,6 @@ void handle_cursor_motion_absolute(struct wl_listener *listener, void *data) {
 	double lx, ly, dx, dy;
 
 	ipc_notify_device_event(&event->pointer->base);
-
-	if (check_trackpad_disabled(event->pointer)) {
-		return;
-	}
 
 	if (!event->time_msec) /* this is 0 with virtual pointer */
 		wlr_cursor_warp_absolute(server.cursor, &event->pointer->base, event->x,
@@ -1503,10 +1487,6 @@ void handle_cursor_motion(struct wl_listener *listener, void *data) {
 	 * device which generated the event. You can pass NULL for the device if
 	 * you want to move the cursor around without any input. */
 
-	if (check_trackpad_disabled(event->pointer)) {
-		return;
-	}
-
 	pointer_process_motion(event->time_msec, &event->pointer->base,
 						   event->delta_x, event->delta_y, event->unaccel_dx,
 						   event->unaccel_dy);
@@ -1705,14 +1685,6 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 
 	pointer_cursor_activity();
 	wlr_idle_notifier_v1_notify_activity(server.idle_notifier, server.seat);
-
-	if (event->pointer && check_trackpad_disabled(event->pointer)) {
-		return true;
-	}
-
-	if (trackpad_gesture_drag_active()) {
-		return true;
-	}
 
 	keyboard_cancel_pending_release_bind();
 	Monitor *pointer_mon = monitor_at_point(server.cursor->x, server.cursor->y);
