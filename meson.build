@@ -209,7 +209,7 @@ mangonag_xdg_proto_c = custom_target('mangonag-xdg-shell-private-code',
   command : [wayland_scanner, 'private-code', '@INPUT@', '@OUTPUT@'],
 )
 
-executable('mangonag',
+executable('arcwm-nag',
   'mangonag/mangonag.c',
   mangonag_proto_h,
   mangonag_proto_c,
@@ -270,7 +270,7 @@ mangonag_man_conf.set('VERSION', meson.project_version())
 install_data(
   configure_file(
     input : 'mangonag/mangonag.1.in',
-    output : 'mangonag.1',
+    output : 'arcwm-nag.1',
     configuration : mangonag_man_conf,
   ),
   install_dir : join_paths(mandir, 'man1'),
