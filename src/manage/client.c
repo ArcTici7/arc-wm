@@ -1,3 +1,4 @@
+#include "mango/manage/throttle.h"
 #include "mango/manage/client.h"
 #include "mango/animation/client.h"
 #include "mango/common/input-event-codes.h"
@@ -1610,6 +1611,7 @@ void reset_fixed_rule_properties(Client *c) {
 	c->idleinhibit_when_focus = 0;
 	c->vrr_only_fullscreen = 0;
 	c->force_render = 0;
+	c->unfocused_fps = 0;
 	c->activation_bypass = 0;
 	c->no_blur = 0;
 	c->allow_shortcuts_inhibit = SHORTCUTS_INHIBIT_ENABLE;
@@ -1645,6 +1647,7 @@ void apply_fixed_rule_properties(Client *c, const ConfigWinRule *r) {
 	APPLY_INT_PROP(c, r, idleinhibit_when_focus);
 	APPLY_INT_PROP(c, r, vrr_only_fullscreen);
 	APPLY_INT_PROP(c, r, force_render);
+	APPLY_INT_PROP(c, r, unfocused_fps);
 	APPLY_INT_PROP(c, r, activation_bypass);
 	APPLY_INT_PROP(c, r, no_blur);
 	APPLY_INT_PROP(c, r, allow_shortcuts_inhibit);
@@ -3133,6 +3136,9 @@ void client_focus(Client *c, FocusOpts opts) {
 
 	if (c && c->iskilling)
 		return;
+
+	/* Runs on the next tick, after the selection below has changed. */
+	throttle_refresh();
 
 	struct wlr_surface *surface = c ? client_surface(c) : NULL;
 	if (c && (!surface || !surface->mapped))
