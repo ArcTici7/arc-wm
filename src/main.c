@@ -323,7 +323,7 @@ void set_activation_env() {
 	const char *action = "import-environment";
 	char *cmd2 = string_printf("systemctl --user %s %s; "
 							   "systemctl --user --no-block start "
-							   "mango-session.target",
+							   "arcwm-session.target",
 							   action, env_keys);
 	if (!cmd2) {
 		mango_error(true, WLR_ERROR, "Failed to allocate command string");
@@ -465,7 +465,7 @@ void run(char *startup_cmd, int readiness_fd) {
 }
 
 void setup(void) {
-	setenv("XDG_CURRENT_DESKTOP", "mango", 1);
+	setenv("XDG_CURRENT_DESKTOP", "arcwm", 1);
 	setenv("_JAVA_AWT_WM_NONREPARENTING", "1", 1);
 
 	parse_config();
@@ -951,7 +951,7 @@ int32_t main(int32_t argc, char *argv[]) {
 		} else if (c == 'd') {
 			server.cli_debug_log = true;
 		} else if (c == 'v') {
-			printf("mango " VERSION "\n");
+			printf("arcwm " VERSION "\n");
 			return EXIT_SUCCESS;
 		} else if (c == 'c') {
 			snprintf(server.cli_config_path, sizeof(server.cli_config_path),

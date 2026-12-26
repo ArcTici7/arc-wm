@@ -1,6 +1,6 @@
-.TH "mmsg" "1" "2026-05-31" "mmsg @VERSION@" "mmsg manual"
+.TH "arctl" "1" "2026-05-31" "arctl @VERSION@" "arctl manual"
 .SH NAME
-mmsg \- send commands to the mango Wayland compositor and receive JSON responses
+arctl \- send commands to the mango Wayland compositor and receive JSON responses
 .SH SYNOPSIS
 \fBmmsg\fR <command> [\fIargs\fR...]
 .br

@@ -166,7 +166,7 @@ static bool resolve_config_path(const char *file_path, char *full_path,
 							"HOME environment variable not set.\n");
 				return false;
 			}
-			snprintf(full_path, size, "%s/.config/mango/%s", home, rel);
+			snprintf(full_path, size, "%s/.config/arcwm/%s", home, rel);
 		}
 	} else if (file_path[0] == '~' &&
 			   (file_path[1] == '/' || file_path[1] == '\0')) {
@@ -399,18 +399,18 @@ bool parse_config(void) {
 			config_error_store_end();
 			return false;
 		}
-		snprintf(filename, sizeof(filename), "%s/.config/mango/config.conf",
+		snprintf(filename, sizeof(filename), "%s/.config/arcwm/config.conf",
 				 homedir);
 		if (access(filename, F_OK) != 0) {
-			snprintf(filename, sizeof(filename), "%s/.config/mango/config.toml",
+			snprintf(filename, sizeof(filename), "%s/.config/arcwm/config.toml",
 					 homedir);
 		}
 
 		if (access(filename, F_OK) != 0) {
-			snprintf(filename, sizeof(filename), "%s/mango/config.conf",
+			snprintf(filename, sizeof(filename), "%s/arcwm/config.conf",
 					 SYSCONFDIR);
 			if (access(filename, F_OK) != 0) {
-				snprintf(filename, sizeof(filename), "%s/mango/config.toml",
+				snprintf(filename, sizeof(filename), "%s/arcwm/config.toml",
 						 SYSCONFDIR);
 			}
 		}

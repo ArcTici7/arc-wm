@@ -10,7 +10,7 @@
 #include "mango/common/log.h"
 
 static void usage(void) {
-	printf("Usage: mmsg <command> [args...]\n\n");
+	printf("Usage: arctl <command> [args...]\n\n");
 	printf("One-shot queries (get):\n");
 	printf(
 		"  get version                              Show compositor version\n");
@@ -75,7 +75,7 @@ static void usage(void) {
 	printf("Environment:\n");
 	printf("  MANGO_INSTANCE_SIGNATURE  IPC socket path (set by the "
 		   "compositor)\n\n");
-	printf("Run 'mmsg --help', '-h' or 'help' to see this message.\n");
+	printf("Run 'arctl --help', '-h' or 'help' to see this message.\n");
 }
 
 int main(int argc, char *argv[]) {
@@ -88,7 +88,7 @@ int main(int argc, char *argv[]) {
 
 	if (argc < 2) {
 		mango_error(false, WLR_INFO,
-					"Usage: mmsg <command> [args...]\n"
+					"Usage: arctl <command> [args...]\n"
 					"  get <type> ...      one-shot request\n"
 					"  watch <type> ...    persistent stream\n");
 		return EXIT_FAILURE;
@@ -98,7 +98,7 @@ int main(int argc, char *argv[]) {
 	if (!socket_path) {
 		mango_error(false, WLR_ERROR,
 					"MANGO_INSTANCE_SIGNATURE is not set. Did you run "
-					"'mmsg' in mango?\n");
+					"'arctl' in arcwm?\n");
 		return EXIT_FAILURE;
 	}
 

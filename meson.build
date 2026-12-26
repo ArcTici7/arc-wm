@@ -1,4 +1,4 @@
-project('mango', ['c'],
+project('arcwm', ['c'],
   version : '0.19.22',
 )
 
@@ -69,7 +69,6 @@ endif
 # define compilation args
 c_args = [
   '-g',
-  '-O2',
   '-U_FORTIFY_SOURCE',
   '-Wno-unused-function',
   '-Wno-unused-parameter',
@@ -111,7 +110,7 @@ mango_sources = files(run_command(find, 'src', '-name', '*.c', check: true).stdo
 
 mango_inc = include_directories('.', 'include')
 
-executable('mango',
+executable('arcwm',
   mango_sources,
 
   wayland_sources,
@@ -135,6 +134,7 @@ executable('mango',
     glesv2_dep,
   ],
   install : true,
+  install_rpath : get_option('prefix') / get_option('libdir'),
   c_args : c_args,
   link_args : link_args,
 )
@@ -154,7 +154,7 @@ wayland_scanner_private_code = generator(
 )
 
 # use generator in mmsg target
-executable('mmsg',
+executable('arctl',
   'mmsg/mmsg.c',
   'src/config/error_store.c',
   'src/common/log.c',
@@ -171,10 +171,10 @@ executable('mmsg',
   ],
 
   install: true,
+  install_rpath: get_option('prefix') / get_option('libdir'),
 
   c_args: [
     '-g',
-    '-O2',
     '-U_FORTIFY_SOURCE',
     '-Wno-unused-function',
     '-Wno-unused-parameter',
@@ -227,7 +227,6 @@ executable('mangonag',
 
   c_args: [
     '-g',
-    '-O2',
     '-U_FORTIFY_SOURCE',
     '-Wno-unused-function',
     '-Wno-unused-parameter',
@@ -239,16 +238,16 @@ executable('mangonag',
 mandir = get_option('mandir')
 desktop_install_dir = join_paths(prefix, 'share/wayland-sessions')
 portal_install_dir = join_paths(prefix, 'share/xdg-desktop-portal')
-install_data('assets/mango.desktop', install_dir : desktop_install_dir)
-install_data('assets/mango-portals.conf', install_dir : portal_install_dir)
-install_data('assets/config.conf', install_dir : join_paths(sysconfdir, 'mango'))
-install_data('assets/config.toml', install_dir : join_paths(sysconfdir, 'mango'))
+install_data('assets/arcwm.desktop', install_dir : desktop_install_dir)
+install_data('assets/arcwm-portals.conf', install_dir : portal_install_dir)
+install_data('assets/config.conf', install_dir : join_paths(sysconfdir, 'arcwm'))
+install_data('assets/config.toml', install_dir : join_paths(sysconfdir, 'arcwm'))
 
-# Ship mango-session.target so that systemd user services declaring
+# Ship arcwm-session.target so that systemd user services declaring
 # WantedBy=graphical-session.target (portals, panels, ...) are started together
 # with the session. mango activates the target itself, see
 # set_activation_env() in src/main.c
-install_data('assets/mango-session.target',
+install_data('assets/arcwm-session.target',
   install_dir : join_paths(prefix, 'lib/systemd/user'))
 
 # generate the mmsg man page at build time so the version always
@@ -258,7 +257,7 @@ mmsg_man_conf.set('VERSION', meson.project_version())
 install_data(
   configure_file(
     input : 'mmsg/mmsg.1.in',
-    output : 'mmsg.1',
+    output : 'arctl.1',
     configuration : mmsg_man_conf,
   ),
   install_dir : join_paths(mandir, 'man1'),
