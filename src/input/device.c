@@ -3,17 +3,12 @@
 #include "mango/input/keyboard.h"
 #include "mango/input/pointer.h"
 #include "mango/input/switch.h"
-#include "mango/input/tablet.h"
-#include "mango/input/touch.h"
 #include <wlr/backend/libinput.h>
 #include <wlr/types/wlr_input_device.h>
 #include <wlr/types/wlr_keyboard.h>
 #include <wlr/types/wlr_keyboard_group.h>
 #include <wlr/types/wlr_pointer.h>
 #include <wlr/types/wlr_switch.h>
-#include <wlr/types/wlr_tablet_pad.h>
-#include <wlr/types/wlr_tablet_tool.h>
-#include <wlr/types/wlr_touch.h>
 
 void handle_input_device_destroy(struct wl_listener *listener, void *data) {
 	InputDevice *input_dev =
@@ -51,13 +46,7 @@ seat_device_provides_capability(const struct wlr_input_device *device,
 								uint32_t capability) {
 	switch (device->type) {
 	case WLR_INPUT_DEVICE_POINTER:
-	case WLR_INPUT_DEVICE_TABLET:
 		return capability == WL_SEAT_CAPABILITY_POINTER;
-	case WLR_INPUT_DEVICE_TOUCH:
-		if (capability == WL_SEAT_CAPABILITY_TOUCH)
-			return config.touch_enable != 0;
-		return capability == WL_SEAT_CAPABILITY_POINTER &&
-			   config.touch_enable && config.touch_enable_mouse_emulation;
 	case WLR_INPUT_DEVICE_KEYBOARD:
 		return capability == WL_SEAT_CAPABILITY_KEYBOARD;
 	default:
@@ -81,16 +70,10 @@ void update_seat_capabilities(void) {
 	if (!server.seat)
 		return;
 
-	/*
-	 * seat_has_capability() is also influenced by config.touch_enable and
-	 * config.touch_enable_mouse_emulation, so reload_config() re-runs this.
-	 */
 	if (seat_has_capability(WL_SEAT_CAPABILITY_POINTER))
 		caps |= WL_SEAT_CAPABILITY_POINTER;
 	if (seat_has_capability(WL_SEAT_CAPABILITY_KEYBOARD))
 		caps |= WL_SEAT_CAPABILITY_KEYBOARD;
-	if (seat_has_capability(WL_SEAT_CAPABILITY_TOUCH))
-		caps |= WL_SEAT_CAPABILITY_TOUCH;
 	wlr_seat_set_capabilities(server.seat, caps);
 }
 
@@ -127,17 +110,8 @@ void handle_new_input_device(struct wl_listener *listener, void *data) {
 	case WLR_INPUT_DEVICE_KEYBOARD:
 		keyboard_create(wlr_keyboard_from_input_device(device));
 		break;
-	case WLR_INPUT_DEVICE_TABLET:
-		tablet_create(device);
-		break;
-	case WLR_INPUT_DEVICE_TABLET_PAD:
-		tablet_pad_create(device);
-		break;
 	case WLR_INPUT_DEVICE_POINTER:
 		pointer_create(wlr_pointer_from_input_device(device));
-		break;
-	case WLR_INPUT_DEVICE_TOUCH:
-		touch_create(wlr_touch_from_input_device(device));
 		break;
 	case WLR_INPUT_DEVICE_SWITCH:
 		switch_create(wlr_switch_from_input_device(device));
