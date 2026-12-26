@@ -13,6 +13,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container: cachyos/cachyos-v3:latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Install tools
         run: pacman -Syu --noconfirm --needed base-devel git github-cli sudo
@@ -34,7 +37,7 @@ jobs:
           ldd /usr/bin/arcwm | tee ldd.txt
           grep -q '/usr/lib/arcwm/libwlroots-0.20' ldd.txt
           grep -q '/usr/lib/arcwm/libscenefx-0.5' ldd.txt
-          ! grep -q 'not found' ldd.txt
+          if grep -q 'not found' ldd.txt; then exit 1; fi
           arcwm -v
 
       - name: Publish to the "repo" release
