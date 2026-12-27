@@ -552,38 +552,6 @@ int32_t focus_stack(const Arg *arg) {
  * - already in overview: cycles windows of the current monitor in insertion
  * order and rearranges.
  */
-int32_t over_circle(const Arg *arg) {
-	if (!server.selected_monitor || server.grab_client)
-		return 0;
-
-	Client *sel = arg->tc ? arg->tc : server.selected_monitor->sel;
-
-	bool next = arg->i == OVERCIRCLE_NEXT || arg->i == OVERCIRCLE_CURRENT_NEXT;
-	bool current =
-		arg->i == OVERCIRCLE_CURRENT_NEXT || arg->i == OVERCIRCLE_CURRENT_PREV;
-
-	if (server.selected_monitor->isoverview &&
-		!server.selected_monitor->is_jump_mode &&
-		!server.selected_monitor->ov_normal_mode && sel) {
-		server.selected_monitor->ov_tab_layout = 1;
-		Client *tc = next ? get_next_stack_client(sel, false, false)
-						  : get_next_stack_client(sel, true, false);
-		if (!tc)
-			return 0;
-
-		client_focus(tc, (FocusOpts){.lift = true});
-
-		arrange(server.selected_monitor, true, false);
-		return 0;
-	}
-
-	server.selected_monitor->ov_tab_layout = 1;
-	toggle_overview(&(Arg){.tc = arg->tc, .i = current});
-	if (!server.selected_monitor->isoverview)
-		server.selected_monitor->ov_tab_layout = 0;
-	return 0;
-}
-
 int32_t group_focus(const Arg *arg) {
 	Client *c = arg->tc ? arg->tc : server.selected_monitor->sel;
 	if (!c || !c->mon)
@@ -2479,43 +2447,12 @@ void set_overview(const Arg *arg, bool enter, Monitor *m) {
 }
 
 int32_t toggle_overview(const Arg *arg) {
-	if (!server.selected_monitor || server.grab_client)
-		return 0;
-
-	set_overview(arg, !server.selected_monitor->isoverview,
-				 server.selected_monitor);
-	return 0;
-}
-
-int32_t enter_overview(const Arg *arg) {
-	if (!server.selected_monitor || server.grab_client ||
-		server.selected_monitor->isoverview)
-		return 0;
-
-	set_overview(arg, true, server.selected_monitor);
-	return 0;
-}
-
-int32_t leave_overview(const Arg *arg) {
-	if (!server.selected_monitor || server.grab_client ||
-		!server.selected_monitor->isoverview)
-		return 0;
-
-	set_overview(arg, false, server.selected_monitor);
+	(void)arg;
 	return 0;
 }
 
 int32_t toggle_jump(const Arg *arg) {
-	if (!server.selected_monitor)
-		return 0;
-
-	if (server.selected_monitor->is_ws_overview)
-		return 0;
-
-	if (!server.selected_monitor->isoverview)
-		begin_jump_mode(server.selected_monitor);
-
-	toggle_overview(arg);
+	(void)arg;
 	return 0;
 }
 

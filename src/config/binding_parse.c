@@ -521,9 +521,6 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
 			(*arg).i = PREV;
 			(*arg).i2 = 1;
 		}
-	} else if (strcmp(func_name, "overcircle") == 0) {
-		func = over_circle;
-		(*arg).i = parse_overcircle_direction(arg_value);
 	} else if (strcmp(func_name, "groupfocus") == 0) {
 		func = group_focus;
 		(*arg).i = parse_circle_direction(arg_value);
@@ -559,16 +556,6 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
 		(*arg).i = parse_circle_direction(arg_value);
 	} else if (strcmp(func_name, "toggleglobal") == 0) {
 		func = toggle_global;
-	} else if (strcmp(func_name, "toggleoverview") == 0) {
-		func = toggle_overview;
-		(*arg).i = atoi(arg_value) == 1;
-	} else if (strcmp(func_name, "enteroverview") == 0) {
-		func = enter_overview;
-	} else if (strcmp(func_name, "leaveoverview") == 0) {
-		func = leave_overview;
-	} else if (strcmp(func_name, "togglejump") == 0) {
-		func = toggle_jump;
-		(*arg).i = atoi(arg_value) == 1;
 	} else if (strcmp(func_name, "set_proportion") == 0) {
 		func = set_proportion;
 		(*arg).f = atof(arg_value);
