@@ -43,32 +43,17 @@ fade_out_begin_opacity = 0.8
 animation_duration_move = 500
 animation_duration_open = 400
 animation_duration_tag = 350
-animation_duration_overview = 300
 animation_duration_close = 800
 animation_duration_focus = 0
 animation_curve_open = [0.46, 1.0, 0.29, 1]
 animation_curve_move = [0.46, 1.0, 0.29, 1]
 animation_curve_tag = [0.46, 1.0, 0.29, 1]
-animation_curve_overview = [0.46, 1.0, 0.29, 1]
 animation_curve_close = [0.08, 0.92, 0, 1]
 animation_curve_focus = [0.46, 1.0, 0.29, 1]
 animation_curve_opacity_fade_out = [0.5, 0.5, 0.5, 0.5]
 animation_curve_opacity_fade_in = [0.46, 1.0, 0.29, 1]
 
-# Scroller Layout Setting
-scroller_structs = 20
-scroller_default_proportion = 0.8
-scroller_focus_center = 0
-scroller_prefer_center = 0
-edge_scroller_pointer_focus = 1
-edge_scroller_focus_allow_speed = 0.0
-scroller_default_proportion_single = 1.0
-scroller_proportion_preset = [0.5, 0.8, 1.0]
-
-# Master-Stack Layout Setting
-new_is_master = 1
-default_master_factor = 0.55
-default_master_count = 1
+# Tags and gaps
 tag_num = 9
 smart_gaps = 0
 
@@ -79,42 +64,6 @@ dwindle_manual_split = 0
 dwindle_horizontal_split = 1
 dwindle_vertical_split = 1
 dwindle_preserve_split = 0
-
-# Monocle Layout Setting
-monocle_tab_mode = 1
-monocle_no_border = 0
-monocle_no_gap = 0
-monocle_no_radius = 0
-
-# Deck Layout Setting
-deck_tab_mode = 1
-
-# Overview Setting
-hotarea_size = 10
-enable_hotarea = 0
-hotarea_disable_on_fullscreen = 1
-overview_gap_inner = 5
-overview_gap_outer = 30
-overcircle_center_ratio = 0.5
-title_message_bar_height = 52
-title_message_bar_gap = 20
-workspace_overview_border_width = 2
-workspace_overview_gap = 5
-workspace_overview_drag_threshold = 5
-workspace_overview_occupied_keep_seen_tags = 1
-workspace_overview_scroll_direction = "vertical"
-workspace_overview_scroll_ratio = 0.8
-workspace_overview_drag_scroll_speed = 1.5
-workspace_overview_scroll_decel_start_interval = 50
-workspace_overview_scroll_decel_gain = 0.5
-workspace_overview_focused_dim_opacity = 0.0
-workspace_overview_unfocused_dim_opacity = 0.2
-animation_duration_workspace_overview_open = 260
-animation_duration_workspace_overview_close = 260
-animation_duration_workspace_overview_move = 382
-animation_curve_workspace_overview_open = [0.333333, 1.0, 0.666667, 1.0]
-animation_curve_workspace_overview_close = [0.333333, 1.0, 0.666667, 1.0]
-animation_curve_workspace_overview_move = [0.26, 0.99, 0.26, 1.0]
 
 # Misc
 no_border_when_single = 0
@@ -142,7 +91,6 @@ xkb_rules_layout = "us"
 
 # Trackpad
 # need relogin to make it apply
-disable_trackpad = 0
 tap_to_click = 1
 tap_and_drag = 1
 drag_lock = 1
@@ -150,7 +98,6 @@ trackpad_natural_scrolling = 0
 trackpad_disable_while_typing = 1
 trackpad_left_handed = 0
 trackpad_middle_button_emulation = 0
-swipe_min_threshold = 1
 
 # mouse
 # need relogin to make it apply
@@ -191,7 +138,6 @@ overlay_color = 0x14a57cff
 "SUPER+m" = "quit"
 "ALT+q" = "killclient,"
 
-
 # switch window focus
 "ALT+Left" = "focusdir,left"
 "ALT+Right" = "focusdir,right"
@@ -214,19 +160,8 @@ overlay_color = 0x14a57cff
 "SUPER+o" = "toggleoverlay,"
 "SUPER+SHIFT+I" = "restore_minimized"
 
-# scroller layout
-"ALT+e" = "set_proportion,1.0"
-"ALT+x" = "switch_proportion_preset,"
-"alt+super+ctrl+Left" = "scroller_stack,left"
-"alt+super+ctrl+Right" = "scroller_stack,right"
-"alt+super+ctrl+Up" = "scroller_stack,up"
-"alt+super+ctrl+Down" = "scroller_stack,down"
-
 #dwindle layout(manual split mode)
 "alt+shift+Return" = "dwindle_toggle_split_direction"
-
-# switch layout
-"SUPER+n" = "switch_layout"
 
 # tag switch
 "SUPER+Left" = "viewtoleft,0"
@@ -294,17 +229,6 @@ overlay_color = 0x14a57cff
 # Axis Bindings
 "SUPER+UP" = "viewtoleft_have_client"
 "SUPER+DOWN" = "viewtoright_have_client"
-
-[gesturebind.default]
-
-# Gesture Bindings
-"none+left+3" = "focusdir,left"
-"none+right+3" = "focusdir,right"
-"none+up+3" = "focusdir,up"
-"none+down+3" = "focusdir,down"
-"none+right+4" = "viewprev_have_client"
-"none+left+4" = "viewnext_have_client"
-
 
 [[rule.tag_rule]]
 id = 1
