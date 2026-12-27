@@ -31,7 +31,6 @@ enum {
 
 int32_t minimize_window(const Arg *arg);
 int32_t restore_minimized(const Arg *arg);
-int32_t toggle_scratchpad(const Arg *arg);
 int32_t focus_direction(const Arg *arg);
 int32_t focus_window_or_workspace(const Arg *arg);
 int32_t group_leave(const Arg *arg);
@@ -103,7 +102,6 @@ int32_t toggle_fake_fullscreen(const Arg *arg);
 int32_t toggle_overlay(const Arg *arg);
 int32_t move_window(const Arg *arg);
 int32_t resize_window(const Arg *arg);
-int32_t toggle_named_scratchpad(const Arg *arg);
 int32_t toggle_render_border(const Arg *arg);
 int32_t create_virtual_output(const Arg *arg);
 int32_t destroy_all_virtual_output(const Arg *arg);

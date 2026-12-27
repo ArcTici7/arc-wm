@@ -648,8 +648,6 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
 		func = minimize_window;
 	} else if (strcmp(func_name, "restore_minimized") == 0) {
 		func = restore_minimized;
-	} else if (strcmp(func_name, "toggle_scratchpad") == 0) {
-		func = toggle_scratchpad;
 	} else if (strcmp(func_name, "toggle_render_border") == 0) {
 		func = toggle_render_border;
 	} else if (strcmp(func_name, "focusmon") == 0) {
@@ -765,11 +763,6 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
 												 : atoi(arg_value + 1);
 		(*arg).i2 = (*arg).ui2 == NUM_TYPE_DEFAULT ? atoi(arg_value2)
 												   : atoi(arg_value2 + 1);
-	} else if (strcmp(func_name, "toggle_named_scratchpad") == 0) {
-		func = toggle_named_scratchpad;
-		(*arg).v = strdup(arg_value);
-		(*arg).v2 = strdup(arg_value2);
-		(*arg).v3 = strdup(arg_value3);
 	} else if (strcmp(func_name, "toggle_special_tag") == 0) {
 		func = toggle_special_tag;
 	} else if (strcmp(func_name, "tag_special_tag") == 0) {
