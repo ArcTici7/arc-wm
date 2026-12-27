@@ -3,7 +3,6 @@
 #include "arcwm/common/scene_node.h"
 #include "arcwm/common/server.h"
 #include "arcwm/common/util.h"
-#include "arcwm/draw/title-message-bar.h"
 #include "arcwm/input/seat.h"
 #include "arcwm/layout/dwindle.h"
 #include "arcwm/layout/layout.h"
@@ -11,7 +10,6 @@
 #include "arcwm/manage/drag_drop.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/manage/tab.h"
 #include "arcwm/overview/overview.h"
 #include "arcwm/workspace_overview/workspace_overview.h"
 #include <math.h>
@@ -1590,15 +1588,11 @@ void client_set_clip(Client *c) {
 		client_draw_border(c, offsets);
 		client_draw_shadow(c, offsets);
 		client_draw_group_bar(c, offsets);
-		client_draw_tabbar(c, offsets);
 		client_draw_blur(c, surface_clip_offset);
 		client_draw_shield(c, surface_clip_offset);
 		client_draw_dim(c, surface_clip_offset);
 
 		overview_layout_card(c);
-		if (config.title_message_bar_height > 0 && is_overcircle_mode(c->mon) &&
-			c == c->mon->sel)
-			title_message_bar_update_geometry(c->mon);
 		overview_card_set_corner_radii(c, set_client_corner_location(c));
 		return;
 	}
@@ -1626,7 +1620,6 @@ void client_set_clip(Client *c) {
 		client_draw_border(c, offsets);
 		client_draw_shadow(c, offsets);
 		client_draw_group_bar(c, offsets);
-		client_draw_tabbar(c, offsets);
 		client_draw_blur(c, surface_clip_offset);
 		client_draw_shield(c, surface_clip_offset);
 		client_draw_dim(c, surface_clip_offset);
@@ -1683,7 +1676,6 @@ void client_set_clip(Client *c) {
 	client_draw_border(c, offsets);
 	client_draw_shadow(c, offsets);
 	client_draw_group_bar(c, offsets);
-	client_draw_tabbar(c, offsets);
 	client_draw_shield(c, surface_clip_offset);
 	client_draw_dim(c, surface_clip_offset);
 	client_draw_blur(c, surface_clip_offset);
@@ -2261,7 +2253,6 @@ void resize(Client *c, struct wlr_box geo, ResizeOpts opts) {
 		client_draw_border(c, offsets);
 		client_get_clip(c, &clip);
 		client_draw_group_bar(c, offsets);
-		client_draw_tabbar(c, offsets);
 		client_draw_shadow(c, offsets);
 
 		struct ivec2 surface_clip_offset = clip_to_hide(c, &clip, offsets);

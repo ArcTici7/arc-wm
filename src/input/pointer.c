@@ -16,10 +16,10 @@
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/manage/tab.h"
 #include "arcwm/overview/overview.h"
 #include "arcwm/switcher/switcher.h"
 #include "arcwm/workspace_overview/workspace_overview.h"
+#include "arcwm/animation/common.h"
 #include <scenefx/types/wlr_scene.h>
 #include <wlr/backend/libinput.h>
 #include <wlr/types/wlr_cursor.h>

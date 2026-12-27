@@ -18,7 +18,6 @@
 #include "arcwm/config/error_store.h"
 #include "arcwm/config/watcher.h"
 #include "arcwm/dispatch/bind.h"
-#include "arcwm/draw/title-message-bar.h"
 #include "arcwm/input/device.h"
 #include "arcwm/input/keyboard.h"
 #include "arcwm/input/pointer.h"
@@ -30,7 +29,6 @@
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/manage/tab.h"
 #include "arcwm/switcher/switcher.h"
 #include "arcwm/workspace_overview/workspace_overview.h"
 #include <scenefx/types/wlr_scene.h>
@@ -127,7 +125,6 @@ void reapply_property(void) {
 				c->bw = config.borderpx;
 			}
 			client_set_group_config(c);
-			client_set_tab_bar_config(c);
 
 			const char *appid = client_get_appid(c);
 			const char *title = client_get_title(c);
@@ -197,8 +194,6 @@ void reset_option(void) {
 	Monitor *m = NULL;
 	wl_list_for_each(m, &server.monitors, link) {
 		if (m->wlr_output->enabled) {
-			title_message_bar_apply_config(m);
-			title_message_bar_update(m);
 			arrange(m, false, false);
 		}
 	}

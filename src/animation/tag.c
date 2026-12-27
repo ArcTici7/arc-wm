@@ -5,8 +5,8 @@
 #include "arcwm/layout/layout.h"
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/manage/tab.h"
 #include "arcwm/workspace_overview/workspace_overview.h"
+#include "arcwm/animation/common.h"
 
 void set_tagin_animation(Monitor *m, Client *c) {
 	if (workspace_overview_is_active_on(m))

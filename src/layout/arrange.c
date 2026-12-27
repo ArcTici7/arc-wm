@@ -8,12 +8,11 @@
 #include "arcwm/layout/layout.h"
 #include "arcwm/layout/scroll.h"
 #include "arcwm/layout/tag_ratio.h"
-#include "arcwm/layout/vertical.h"
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/manage/tab.h"
 #include "arcwm/workspace_overview/workspace_overview.h"
+#include "arcwm/animation/common.h"
 #include <assert.h>
 #include <wlr/types/wlr_cursor.h>
 
@@ -1433,9 +1432,6 @@ void arrange(Monitor *m, bool want_animation, bool from_view) {
 		return;
 
 	pre_calculate_before_arrange(m, want_animation, from_view, false);
-	/* Must run after pre_calculate: global windows get their tags rewritten
-	 * there. */
-	tab_sync_monitor(m);
 
 	bool is_tag0 = is_special_active(m);
 	special_sync_top_layer(is_tag0);

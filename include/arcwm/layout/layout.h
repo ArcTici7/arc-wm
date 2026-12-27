@@ -3,11 +3,9 @@
 
 #include "arcwm/common/types.h"
 #include "arcwm/layout/dwindle.h"
-#include "arcwm/layout/horizontal.h"
 #include "arcwm/layout/overview.h"
 #include "arcwm/layout/scroll.h"
 #include "arcwm/layout/tag_ratio.h"
-#include "arcwm/layout/vertical.h"
 #include <stdbool.h>
 #include <stdint.h>
 
