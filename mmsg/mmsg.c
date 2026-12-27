@@ -47,6 +47,8 @@ static void usage(void) {
 		   "specific client.\n");
 	printf("     Examples:\n");
 	printf("       dispatch togglefloating\n");
+	printf("       dispatch set_tearing,0|1|2\n");
+	printf("       dispatch set_direct_scanout,0|1\n");
 	printf("       dispatch movewin,10,100\n");
 	printf("       dispatch movewin,10,100 client,4\n");
 	printf("Persistent streams (watch):\n");

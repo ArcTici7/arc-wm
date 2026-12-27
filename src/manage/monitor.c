@@ -462,6 +462,11 @@ bool mango_scene_output_commit(struct wlr_scene_output *scene_output,
 		frame.tearing_page_flip = false;
 		committed = wlr_output_commit_state(wlr_output, &frame);
 	}
+	if (committed) {
+		/* What the last frame really did, reported over IPC. */
+		m->tearing_active = frame.tearing_page_flip;
+		m->scanout_active = scene_output->WLR_PRIVATE.prev_scanout;
+	}
 	wlr_output_state_finish(&frame);
 
 	if (committed) {

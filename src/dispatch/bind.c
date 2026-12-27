@@ -2644,3 +2644,20 @@ int32_t load_config_file(const Arg *arg) {
 			 arg->v);
 	return reload_config(arg);
 }
+
+/* Both last until the next config reload or restart. */
+int32_t set_tearing(const Arg *arg) {
+	config.allow_tearing = CLAMP_INT(arg->i, 0, 2);
+	return 0;
+}
+
+int32_t set_direct_scanout(const Arg *arg) {
+	server.scene->WLR_PRIVATE.direct_scanout = arg->i != 0;
+
+	/* Redraw so the change applies without waiting for window damage. */
+	Monitor *m = NULL;
+	wl_list_for_each(m, &server.monitors, link) {
+		wlr_output_schedule_frame(m->wlr_output);
+	}
+	return 0;
+}

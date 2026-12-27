@@ -656,6 +656,11 @@ cJSON *build_monitor_json(Monitor *m) {
 	cJSON_AddStringToObject(resp, "name", m->wlr_output->name);
 	cJSON_AddBoolToObject(resp, "active", m == server.selected_monitor);
 	cJSON_AddBoolToObject(resp, "is_vrr", m->is_vrr_enabling);
+	cJSON_AddNumberToObject(resp, "allow_tearing", config.allow_tearing);
+	cJSON_AddBoolToObject(resp, "tearing_active", m->tearing_active);
+	cJSON_AddBoolToObject(resp, "direct_scanout_enabled",
+						  server.scene->WLR_PRIVATE.direct_scanout);
+	cJSON_AddBoolToObject(resp, "direct_scanout_active", m->scanout_active);
 	cJSON_AddNumberToObject(resp, "x", m->m.x);
 	cJSON_AddNumberToObject(resp, "y", m->m.y);
 	cJSON_AddNumberToObject(resp, "width", m->m.width);

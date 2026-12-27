@@ -30,6 +30,8 @@ struct wsov_state;
 #endif
 
 struct Monitor {
+	bool tearing_active; /* last committed frame tore */
+	bool scanout_active; /* last committed frame was scanned out */
 	struct wl_list link;
 	struct wlr_output *wlr_output;
 	struct wlr_scene_output *scene_output;
