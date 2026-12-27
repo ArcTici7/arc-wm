@@ -135,14 +135,11 @@ struct ArcwmServer {
 	Monitor *selected_monitor;
 	struct wlr_scene_output_layout *scene_layout;
 
-	/* Layout / gestures */
+	/* Layout */
 	int32_t enable_gaps; /* enables gaps; used by toggle_gaps */
 	int32_t axis_apply_time;
 	int32_t axis_apply_dir;
 	int32_t scroller_focus_lock;
-
-	struct Monitor *gesture_drive_mon;
-	bool gesture_drive_active;
 
 	bool render_border;
 

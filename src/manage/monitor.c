@@ -717,7 +717,6 @@ void handle_new_output(struct wl_listener *listener, void *data) {
 	m->overview_input_blocked = false;
 	m->workspace_overview_scope = ALL_WORKSPACE;
 	m->sel = NULL;
-	m->is_in_hotarea = 0;
 	m->ov_normal_mode = 0;
 	m->ov_tab_layout = 0;
 	m->m.x = INT32_MAX;
@@ -992,11 +991,6 @@ void monitor_close(Monitor *m) {
 	 * move closed monitor's clients to the focused one */
 	Client *c = NULL;
 	int32_t nmons = wl_list_length(&server.monitors);
-
-	if (server.gesture_drive_mon == m) {
-		server.gesture_drive_active = false;
-		server.gesture_drive_mon = NULL;
-	}
 
 	if (m->isoverview) {
 		toggle_overview(&(Arg){0});

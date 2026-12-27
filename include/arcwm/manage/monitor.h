@@ -71,7 +71,6 @@ struct Monitor {
 	bool overview_input_blocked;
 	WorkspaceOverviewScope workspace_overview_scope;
 	int32_t is_jump_mode;
-	int32_t is_in_hotarea;
 	int32_t ov_normal_mode; /* Uses the normal grid layout when entering via the
 							   hot area. */
 	int32_t ov_tab_layout;	/* Uses the centered tab layout when entering via

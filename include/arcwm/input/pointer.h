@@ -11,16 +11,6 @@
 /* Resize corners. */
 enum { TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT };
 
-/* Trackpad gesture directions. */
-enum {
-	SWIPE_UP,
-	SWIPE_DOWN,
-	SWIPE_LEFT,
-	SWIPE_RIGHT,
-	PINCH_INWARD = 6,
-	PINCH_OUTWARD,
-};
-
 /* Cursor states. */
 enum { CurNormal, CurPressed, CurMove, CurResize }; /* cursor */
 
@@ -40,7 +30,6 @@ struct LastCursor {
 	int32_t hotspot_y;
 };
 
-void toggle_hotarea(int32_t x_root, int32_t y_root);
 void // Mouse scroll wheel event
 handle_cursor_axis(struct wl_listener *listener, void *data);
 void // Mouse button event
