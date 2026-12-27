@@ -7,7 +7,6 @@
 #include "arcwm/common/server.h"
 #include "arcwm/common/util.h"
 #include "arcwm/dispatch/bind.h"
-#include "arcwm/draw/title-message-bar.h"
 #include "arcwm/ext-protocol/foreign-toplevel.h"
 #include "arcwm/input/keyboard.h"
 #include "arcwm/input/pointer.h"
@@ -22,11 +21,11 @@
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/manage/tab.h"
 #include "arcwm/manage/xwayland_primary.h"
 #include "arcwm/overview/overview.h"
 #include "arcwm/switcher/switcher.h"
 #include "arcwm/workspace_overview/workspace_overview.h"
+#include "arcwm/animation/common.h"
 #include <fcntl.h>
 #include <scenefx/render/fx_renderer/fx_renderer.h>
 #include <scenefx/types/fx/blur_data.h>
@@ -2490,7 +2489,6 @@ void handle_client_map(struct wl_listener *listener, void *data) {
 	}
 
 	client_add_group_bar(c);
-	client_add_tab_bar(c);
 	client_add_jump_label_node(c);
 	client_add_dim_node(c);
 
@@ -2646,7 +2644,6 @@ static void client_tag_states_update(Client *old, Client *new, bool replace) {
 		return;
 	if (replace && (!new || old == new))
 		return;
-	bool tab_changed = false;
 	bool scroller_changed = false;
 	Monitor *m;
 	wl_list_for_each(m, &server.monitors, link) {
@@ -2672,18 +2669,10 @@ static void client_tag_states_update(Client *old, Client *new, bool replace) {
 				else
 					tag_ratio_state_remove_client_in_tag(m, tag, old);
 			}
-			if (m->pertag->tab_state[tag]) {
-				if (replace)
-					tab_changed |= tab_replace_client_in_tag(m, tag, old, new);
-				else
-					tab_changed |= tab_remove_client_in_tag(m, tag, old);
-			}
 		}
 	}
 	if (replace && scroller_changed && old->mon)
 		scroller_sync_current(old->mon);
-	if (tab_changed && old->mon)
-		tab_sync_current(old->mon);
 }
 
 static void client_tag_states_replace(Client *old, Client *new) {
@@ -2858,7 +2847,6 @@ void handle_client_unmap(struct wl_listener *listener, void *data) {
 	}
 
 	client_remove_group_bar(c);
-	client_remove_tab_bar(c);
 
 	if (c->dim_node) {
 		arcwm_dim_node_destroy(c->dim_node);
@@ -2981,8 +2969,6 @@ void handle_client_set_title(struct wl_listener *listener, void *data) {
 
 	const char *title = client_get_title(c);
 	client_update_group_bar_title(c);
-	client_update_tab_bar_title(c);
-	title_message_bar_update_title(c);
 	workspace_overview_client_title_changed(c);
 
 	struct wayland_string wayland_title;
@@ -3161,7 +3147,6 @@ void client_focus(Client *c, FocusOpts opts) {
 
 	if (c && opts.lift) {
 		client_raise_group(c);
-		client_raise_tab(c);
 	}
 
 	if (c && client_surface(c) == old_keyboard_focus_surface &&
@@ -3193,8 +3178,6 @@ void client_focus(Client *c, FocusOpts opts) {
 		server.selected_monitor->prevsel = server.selected_monitor->sel;
 		server.selected_monitor->sel = c;
 		c->isfocusing = true;
-
-		tab_sync_focus(c);
 
 		if (last_focus_client && last_focus_client != c)
 			client_check_tab_node_visible(last_focus_client);
@@ -4518,7 +4501,6 @@ bool client_should_visible(Client *c) {
  */
 static void client_update_input_penetration(Client *c) {
 	arcwm_scene_node_set_ignore_hit(&c->scene->node, c->animation.tagouting);
-	tab_update_input_penetration(c);
 }
 
 void client_update_visibility(Client *c) {
@@ -4811,9 +4793,6 @@ void client_reparent_group(Client *c) {
 		cur = cur->group_next;
 	}
 
-	if (c->tab_prev || c->tab_next) {
-		client_reparent_tab(c);
-	}
 }
 
 void client_handle_decorate_click(ArcwmBarDecoration *bar) {
@@ -4822,9 +4801,7 @@ void client_handle_decorate_click(ArcwmBarDecoration *bar) {
 		return;
 
 	Client *c = bar->node_data;
-	if (bar->is_tab)
-		tab_focus_member(c);
-	else if (!client_is_group_member(c))
+	if (!client_is_group_member(c))
 		client_focus(c, (FocusOpts){.lift = true});
 	else
 		client_focus_group_member(c);

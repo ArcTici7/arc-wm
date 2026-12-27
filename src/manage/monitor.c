@@ -6,7 +6,6 @@
 #include "arcwm/common/server.h"
 #include "arcwm/common/util.h"
 #include "arcwm/dispatch/bind.h"
-#include "arcwm/draw/title-message-bar.h"
 #include "arcwm/ext-protocol/ext-workspace.h"
 #include "arcwm/ext-protocol/foreign-toplevel.h"
 #include "arcwm/ext-protocol/tearing.h"
@@ -20,7 +19,6 @@
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/misc.h"
-#include "arcwm/manage/tab.h"
 #include "arcwm/manage/xwayland_primary.h"
 #include "arcwm/workspace_overview/workspace_overview.h"
 #include <fcntl.h>
@@ -972,7 +970,6 @@ void handle_output_destroy(struct wl_listener *listener, void *data) {
 		wlr_scene_node_destroy(&m->special_dim_rect->node);
 		m->special_dim_rect = NULL;
 	}
-	title_message_bar_finish(m);
 	if (m->skip_frame_timeout) {
 		monitor_stop_skip_frame_timer(m);
 		wl_event_source_remove(m->skip_frame_timeout);
@@ -982,7 +979,6 @@ void handle_output_destroy(struct wl_listener *listener, void *data) {
 
 	cleanup_monitor_dwindle(m);
 	cleanup_monitor_scroller(m);
-	cleanup_monitor_tab(m);
 	cleanup_monitor_tag_ratio_states(m);
 
 	wlr_color_transform_unref(m->icc_transform);

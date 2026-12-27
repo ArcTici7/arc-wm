@@ -4,7 +4,6 @@
 #include "arcwm/common/server.h"
 #include "arcwm/common/util.h"
 #include "arcwm/config/parse.h"
-#include "arcwm/draw/title-message-bar.h"
 #include "arcwm/ext-protocol/ext-workspace.h"
 #include "arcwm/ext-protocol/foreign-toplevel.h"
 #include "arcwm/ext-protocol/xdg-activation.h"
@@ -22,9 +21,9 @@
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/manage/tab.h"
 #include "arcwm/overview/overview.h"
 #include "arcwm/workspace_overview/workspace_overview.h"
+#include "arcwm/animation/common.h"
 #include <fcntl.h>
 #include <unistd.h>
 #include <wlr/backend.h>
@@ -252,20 +251,6 @@ int32_t focus_direction(const Arg *arg) {
 		return 0;
 
 	Client *sel = server.selected_monitor->sel;
-	if (!config.focus_cross_monitor && !server.selected_monitor->isoverview &&
-		is_monocle_layout(server.selected_monitor) && sel && !sel->isfloating &&
-		(arg->i == LEFT || arg->i == RIGHT)) {
-		Client *tab_target = tab_get_adjacent_member(sel, arg->i == RIGHT);
-		if (tab_target) {
-			client_focus(tab_target, (FocusOpts){.lift = true});
-			if (config.warpcursor)
-				pointer_warp_to_client(tab_target);
-			return 0;
-		}
-		Arg a = *arg;
-		a.i = (arg->i == LEFT) ? PREV : NEXT;
-		return focus_stack(&a);
-	}
 
 	Client *c = NULL;
 	c = direction_select(arg);
@@ -2242,7 +2227,6 @@ void set_overview(const Arg *arg, bool enter, Monitor *m) {
 
 	if (!enter) {
 		m->ov_tab_layout = 0;
-		title_message_bar_hide(m);
 		if (m->is_jump_mode)
 			finish_jump_mode(m);
 	}
@@ -2264,7 +2248,6 @@ void set_overview(const Arg *arg, bool enter, Monitor *m) {
 		} else {
 			m->isoverview = false;
 			m->ov_tab_layout = 0;
-			title_message_bar_hide(m);
 			return;
 		}
 	} else if (sel && (sel->tags & TAGMASK) != 0) {
@@ -2542,7 +2525,6 @@ int32_t toggle_all_floating(const Arg *arg) {
 		if (!VISIBLEON(c, server.selected_monitor))
 			continue;
 		client_raise_group(c);
-		client_raise_tab(c);
 	}
 	return 0;
 }
