@@ -142,7 +142,7 @@ struct Client {
 											plus all subsurface nodes). */
 	struct wl_list ov_card_surfaces;	 /* struct ov_card_surface list */
 	struct wlr_scene_tree *drag_card_tree;
-	struct wsov_live_effects *drag_card_effects;
+	struct drag_effects *drag_card_effects;
 	struct wl_list drag_card_surfaces;
 	struct wlr_box drag_card_geom;
 	struct wlr_box drag_card_source_geom;

@@ -1,6 +1,6 @@
-#include "mango/workspace_overview/client_effects.h"
+#include "mango/manage/drag_effects.h"
 
-#ifdef MANGO_WORKSPACE_OVERVIEW_SCENEFX
+#ifdef MANGO_DRAG_EFFECTS_SCENEFX
 
 #include "mango/animation/client.h"
 #include "mango/common/util.h"
@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct wsov_live_effects {
+struct drag_effects {
 	Client *client;
 	struct wlr_scene_shadow *shadow;
 	struct wlr_scene_blur *blur;
@@ -59,8 +59,8 @@ static bool wsov_corners_equal(struct fx_corner_radii a,
 		   a.bottom_right == b.bottom_right && a.bottom_left == b.bottom_left;
 }
 
-static bool wsov_live_effects_layout_unchanged(
-	struct wsov_live_effects *effects, const struct wlr_box *window_box,
+static bool drag_effects_layout_unchanged(
+	struct drag_effects *effects, const struct wlr_box *window_box,
 	const struct wlr_box *monitor_clip, double scale,
 	struct fx_corner_radii corners, bool has_shadow, bool has_blur,
 	const float color[4]) {
@@ -80,7 +80,7 @@ static bool wsov_live_effects_layout_unchanged(
 		   memcmp(effects->color, color, sizeof(effects->color)) == 0;
 }
 
-static void wsov_live_effects_cache_layout(struct wsov_live_effects *effects,
+static void drag_effects_cache_layout(struct drag_effects *effects,
 										   const struct wlr_box *window_box,
 										   const struct wlr_box *monitor_clip,
 										   double scale,
@@ -102,12 +102,12 @@ static void wsov_live_effects_cache_layout(struct wsov_live_effects *effects,
 	memcpy(effects->color, color, sizeof(effects->color));
 }
 
-struct wsov_live_effects *
-wsov_live_effects_create(struct wlr_scene_tree *parent, struct Client *client) {
+struct drag_effects *
+drag_effects_create(struct wlr_scene_tree *parent, struct Client *client) {
 	if (!parent || !client)
 		return NULL;
 
-	struct wsov_live_effects *effects = calloc(1, sizeof(*effects));
+	struct drag_effects *effects = calloc(1, sizeof(*effects));
 	if (!effects)
 		return NULL;
 	effects->client = client;
@@ -131,11 +131,11 @@ wsov_live_effects_create(struct wlr_scene_tree *parent, struct Client *client) {
 	return effects;
 }
 
-bool wsov_live_effects_has_border(struct wsov_live_effects *effects) {
+bool drag_effects_has_border(struct drag_effects *effects) {
 	return effects && effects->border;
 }
 
-void wsov_live_effects_apply_surface(struct wsov_live_effects *effects,
+void drag_effects_apply_surface(struct drag_effects *effects,
 									 struct wlr_scene_buffer *buffer,
 									 double scale) {
 	if (!effects || !buffer)
@@ -144,7 +144,7 @@ void wsov_live_effects_apply_surface(struct wsov_live_effects *effects,
 		buffer, wsov_live_client_corners(effects->client, scale));
 }
 
-static void wsov_live_effects_update_impl(struct wsov_live_effects *effects,
+static void drag_effects_update_impl(struct drag_effects *effects,
 										  const struct wlr_box *window_box,
 										  const struct wlr_box *monitor_clip,
 										  double scale) {
@@ -292,12 +292,12 @@ static void wsov_live_effects_update_impl(struct wsov_live_effects *effects,
 	}
 }
 
-void wsov_live_effects_update(struct wsov_live_effects *effects,
+void drag_effects_update(struct drag_effects *effects,
 							  const struct wlr_box *window_box,
 							  const struct wlr_box *monitor_clip,
 							  double scale) {
 	if (!effects) {
-		wsov_live_effects_update_impl(NULL, window_box, monitor_clip, scale);
+		drag_effects_update_impl(NULL, window_box, monitor_clip, scale);
 		return;
 	}
 
@@ -306,16 +306,16 @@ void wsov_live_effects_update(struct wsov_live_effects *effects,
 	bool has_shadow = wsov_client_has_shadow(effects->client);
 	bool has_blur = config.blur && !effects->client->no_blur;
 	const float *color = get_border_color(effects->client);
-	if (wsov_live_effects_layout_unchanged(effects, window_box, monitor_clip,
+	if (drag_effects_layout_unchanged(effects, window_box, monitor_clip,
 										   scale, corners, has_shadow, has_blur,
 										   color))
 		return;
-	wsov_live_effects_update_impl(effects, window_box, monitor_clip, scale);
-	wsov_live_effects_cache_layout(effects, window_box, monitor_clip, scale,
+	drag_effects_update_impl(effects, window_box, monitor_clip, scale);
+	drag_effects_cache_layout(effects, window_box, monitor_clip, scale,
 								   corners, has_shadow, has_blur, color);
 }
 
-void wsov_live_effects_destroy(struct wsov_live_effects *effects) {
+void drag_effects_destroy(struct drag_effects *effects) {
 	if (!effects)
 		return;
 	if (effects->shadow)
@@ -329,19 +329,19 @@ void wsov_live_effects_destroy(struct wsov_live_effects *effects) {
 
 #else
 
-struct wsov_live_effects *
-wsov_live_effects_create(struct wlr_scene_tree *parent, struct Client *client) {
+struct drag_effects *
+drag_effects_create(struct wlr_scene_tree *parent, struct Client *client) {
 	(void)parent;
 	(void)client;
 	return NULL;
 }
 
-bool wsov_live_effects_has_border(struct wsov_live_effects *effects) {
+bool drag_effects_has_border(struct drag_effects *effects) {
 	(void)effects;
 	return false;
 }
 
-void wsov_live_effects_apply_surface(struct wsov_live_effects *effects,
+void drag_effects_apply_surface(struct drag_effects *effects,
 									 struct wlr_scene_buffer *buffer,
 									 double scale) {
 	(void)effects;
@@ -349,7 +349,7 @@ void wsov_live_effects_apply_surface(struct wsov_live_effects *effects,
 	(void)scale;
 }
 
-void wsov_live_effects_update(struct wsov_live_effects *effects,
+void drag_effects_update(struct drag_effects *effects,
 							  const struct wlr_box *window_box,
 							  const struct wlr_box *monitor_clip,
 							  double scale) {
@@ -359,7 +359,7 @@ void wsov_live_effects_update(struct wsov_live_effects *effects,
 	(void)scale;
 }
 
-void wsov_live_effects_destroy(struct wsov_live_effects *effects) {
+void drag_effects_destroy(struct drag_effects *effects) {
 	(void)effects;
 }
 
