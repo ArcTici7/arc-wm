@@ -40,7 +40,6 @@ void client_group_join(Client *need_join, Client *need_replace);
 bool client_group_leave(Client *tc);
 int32_t toggle_overview(const Arg *arg);
 void set_overview(const Arg *arg, bool enter, Monitor *m);
-int32_t switcher(const Arg *arg);
 int32_t toggle_jump(const Arg *arg);
 int32_t set_proportion(const Arg *arg);
 int32_t switch_proportion_preset(const Arg *arg);
