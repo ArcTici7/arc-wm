@@ -17,8 +17,6 @@
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
 #include "arcwm/overview/overview.h"
-#include "arcwm/switcher/switcher.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include "arcwm/animation/common.h"
 #include <scenefx/types/wlr_scene.h>
 #include <wlr/backend/libinput.h>
@@ -39,34 +37,6 @@
 #include <wlr/xcursor.h>
 
 static struct LastCursor last_cursor;
-static bool wsov_direct_layer_pointer_pressed;
-
-static bool pointer_wsov_direct_layer_at(double x, double y,
-										 struct wlr_surface **surface,
-										 double *sx, double *sy) {
-	LayerSurface *layer = NULL;
-	struct wlr_surface *hit_surface = NULL;
-	double hit_x = 0, hit_y = 0;
-
-	if (!workspace_overview_is_active())
-		return false;
-
-	node_at_point(x, y, &hit_surface, NULL, &layer, NULL, &hit_x, &hit_y);
-	if (!layer || !hit_surface ||
-		!workspace_overview_is_active_on(layer->mon) ||
-		layer->layer_surface->current.layer < ZWLR_LAYER_SHELL_V1_LAYER_TOP) {
-		return false;
-	}
-
-	if (surface)
-		*surface = hit_surface;
-	if (sx)
-		*sx = hit_x;
-	if (sy)
-		*sy = hit_y;
-	return true;
-}
-
 static double pointer_surface_scale(Client *c) {
 #ifdef XWAYLAND
 	if (c && client_is_x11(c) && config.xwayland_ignore_scale &&
@@ -499,9 +469,6 @@ handle_cursor_axis(struct wl_listener *listener, void *data) {
 	wlr_idle_notifier_v1_notify_activity(server.idle_notifier, server.seat);
 
 	mods = keyboard_hard_modifiers();
-	if (CLEANMASK(mods) == 0 && workspace_overview_handle_axis(event)) {
-		return;
-	}
 
 	if (event->orientation == WL_POINTER_AXIS_VERTICAL_SCROLL)
 		adir = event->delta > 0 ? AxisDown : AxisUp;
@@ -1228,40 +1195,7 @@ void pointer_end_grab_client(bool follow_pointer) {
 void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 							double dx, double dy, double dx_unaccel,
 							double dy_unaccel) {
-	Monitor *pointer_mon = monitor_at_point(server.cursor->x, server.cursor->y);
 	bool move_grab_active = server.cursor_mode == CurMove && server.grab_client;
-	bool wsov_active =
-		!move_grab_active && (workspace_overview_pointer_is_pressed() ||
-							  workspace_overview_is_active_on(pointer_mon));
-	if (wsov_active) {
-		if (time) {
-			arcwm_relative_pointer_send_relative_motion(
-				server.relative_pointer_manager, server.seat,
-				(uint64_t)time * 1000, dx, dy, dx_unaccel, dy_unaccel);
-			wlr_cursor_move(server.cursor, device, dx, dy);
-			pointer_cursor_activity();
-			wlr_idle_notifier_v1_notify_activity(server.idle_notifier,
-												 server.seat);
-			set_selected_monitor(
-				monitor_at_point(server.cursor->x, server.cursor->y));
-			struct wlr_surface *surface = NULL;
-			double sx = 0, sy = 0;
-			if (pointer_wsov_direct_layer_at(server.cursor->x, server.cursor->y,
-											 &surface, &sx, &sy)) {
-				pointer_focus(NULL, surface, sx, sy, time);
-				if (workspace_overview_pointer_is_pressed()) {
-					workspace_overview_handle_motion(server.cursor->x,
-													 server.cursor->y);
-				}
-			} else {
-				pointer_focus(NULL, NULL, 0, 0, time);
-				workspace_overview_handle_motion(server.cursor->x,
-												 server.cursor->y);
-			}
-		}
-		return;
-	}
-
 	double sx = 0, sy = 0, sx_confined, sy_confined;
 	Client *c = NULL, *w = NULL;
 	LayerSurface *l = NULL;
@@ -1352,13 +1286,6 @@ void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 	/* Find the client under the pointer and send the event along. */
 	node_at_point(server.cursor->x, server.cursor->y, &surface, &c, NULL, &bar,
 				  &sx, &sy);
-	Monitor *drop_monitor =
-		monitor_at_point(server.cursor->x, server.cursor->y);
-	bool wsov_drop_target =
-		move_grab_active && workspace_overview_is_active_on(drop_monitor);
-	if (wsov_drop_target)
-		pointer_focus(NULL, NULL, 0, 0, time);
-
 	/* While a grab owns the pointer the bar under it is not really hovered. */
 	if (server.cursor_mode != CurMove && server.cursor_mode != CurResize) {
 		ArcwmBarDecoration *hover = NULL;
@@ -1416,7 +1343,7 @@ void pointer_process_motion(uint32_t time, struct wlr_input_device *device,
 	/* If we are currently grabbing the mouse, handle and return */
 	if (server.cursor_mode == CurMove) {
 		client_drag_motion(server.grab_client, server.cursor->x,
-						   server.cursor->y, wsov_drop_target);
+						   server.cursor->y);
 		return;
 	} else if (server.cursor_mode == CurResize) {
 		if (server.grab_client->isfloating) {
@@ -1674,10 +1601,6 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 	LayerSurface *l = NULL;
 	ArcwmBarDecoration *bar = NULL;
 	struct wlr_surface *surface;
-	struct wlr_surface *wsov_layer_surface = NULL;
-	double wsov_layer_sx = 0, wsov_layer_sy = 0;
-	bool wsov_layer_hit;
-	bool route_to_wsov_layer;
 	int32_t ji;
 	const MouseBinding *m;
 	struct wlr_surface *old_pointer_focus_surface =
@@ -1687,10 +1610,6 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 	wlr_idle_notifier_v1_notify_activity(server.idle_notifier, server.seat);
 
 	keyboard_cancel_pending_release_bind();
-	Monitor *pointer_mon = monitor_at_point(server.cursor->x, server.cursor->y);
-	bool wsov_active = workspace_overview_pointer_is_pressed() ||
-					   workspace_overview_is_active_on(pointer_mon);
-
 	switch (event->state) {
 	case WL_POINTER_BUTTON_STATE_PRESSED:
 		/* An interactive move/resize owns the pointer until its initiating
@@ -1699,36 +1618,10 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 		if (server.cursor_mode == CurMove || server.cursor_mode == CurResize)
 			return true;
 		server.cursor_mode = CurPressed;
-		wsov_layer_hit = pointer_wsov_direct_layer_at(
-			server.cursor->x, server.cursor->y, &wsov_layer_surface,
-			&wsov_layer_sx, &wsov_layer_sy);
-		wsov_direct_layer_pointer_pressed = wsov_layer_hit;
-		if (!server.session_locked && wsov_active && !wsov_layer_hit) {
-			pointer_focus(NULL, NULL, 0, 0, 0);
-			return workspace_overview_handle_button(event);
-		}
-		if (wsov_layer_hit)
-			pointer_focus(NULL, wsov_layer_surface, wsov_layer_sx,
-						  wsov_layer_sy, 0);
-
 		set_selected_monitor(
 			monitor_at_point(server.cursor->x, server.cursor->y));
 		if (server.session_locked)
 			break;
-
-		if (switcher_is_active() &&
-			(event->button == BTN_LEFT || event->button == BTN_RIGHT)) {
-			Client *switcher_c =
-				switcher_client_at(server.cursor->x, server.cursor->y);
-			if (!switcher_c)
-				switcher_close();
-			else if (event->button == BTN_LEFT)
-				switcher_commit_client(switcher_c);
-			else
-				pending_kill_client(switcher_c);
-			arcwm_seat_pointer_notify_clear_focus(server.seat);
-			return true;
-		}
 
 		node_at_point(server.cursor->x, server.cursor->y, &surface, NULL, NULL,
 					  &bar, NULL, NULL);
@@ -1845,21 +1738,6 @@ bool pointer_process_button_press(struct wlr_pointer_button_event *event) {
 			 server.cursor_mode == CurResize) &&
 			server.grab_button && event->button != server.grab_button)
 			return true;
-		route_to_wsov_layer = wsov_direct_layer_pointer_pressed;
-		wsov_direct_layer_pointer_pressed = false;
-		if (server.cursor_mode == CurMove && server.grab_client &&
-			workspace_overview_handle_normal_drag_release(
-				server.grab_client, server.cursor->x, server.cursor->y))
-			return true;
-		if (server.cursor_mode == CurMove && server.grab_client &&
-			workspace_overview_is_active_on(
-				monitor_at_point(server.cursor->x, server.cursor->y))) {
-			pointer_end_grab_client(true);
-			return true;
-		}
-		if (!server.session_locked && wsov_active && !route_to_wsov_layer)
-			return workspace_overview_handle_button(event);
-
 		server.group_bar_drag_pending = false;
 		server.drop_to_group = false;
 		server.group_bar_drag_client = NULL;

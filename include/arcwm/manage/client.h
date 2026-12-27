@@ -262,7 +262,6 @@ struct Client {
 	struct wlr_box wayland_scale_clip;
 	bool wayland_scale_active;
 	/* temporarily hidden while workspace overview renders offscreen previews */
-	bool wsov_hidden;
 };
 
 #define CLIENT_GROUP_PREV_OFF offsetof(Client, group_prev)

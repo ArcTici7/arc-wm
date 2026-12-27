@@ -11,7 +11,6 @@
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
 #include "arcwm/overview/overview.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include <math.h>
 #include <scenefx/types/wlr_scene.h>
 #include <stdint.h>
@@ -1561,7 +1560,6 @@ static bool client_clip_surface_to_monitor(Client *c, struct wlr_box *clip) {
 void client_set_clip(Client *c) {
 	if (c->iskilling || !client_surface(c)->mapped)
 		return;
-	workspace_overview_client_frame(c);
 
 	if (c->drag_card_tree) {
 		client_drag_card_layout(c);
@@ -1777,7 +1775,6 @@ void fadeout_client_animation_next_tick(Client *c) {
 		 * composing workspace previews. Rebuild those previews after unlinking
 		 * but before the snapshot scene is destroyed and the Client is freed.
 		 */
-		workspace_overview_client_removed(c);
 		wlr_scene_node_destroy(&c->scene->node);
 		free(c);
 	}
@@ -1991,13 +1988,8 @@ void init_fadeout_client(Client *c) {
 	}
 
 	fadeout_client->animation.time_started = get_now_in_ms();
-	/*
-	 * The workspace overview composes its own copy of the fadeout snapshot.
-	 * Keep the original LyrFadeOut node disabled while wsov is active so it
-	 * cannot show through wsov's transparent background.
-	 */
 	wlr_scene_node_set_enabled(&fadeout_client->scene->node,
-							   !workspace_overview_is_active_on(c->mon));
+							   true);
 	wl_list_insert(&server.fadeout_clients, &fadeout_client->fadeout_link);
 
 	request_fresh_all_monitors();

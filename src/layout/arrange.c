@@ -11,7 +11,6 @@
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include "arcwm/animation/common.h"
 #include <assert.h>
 #include <wlr/types/wlr_cursor.h>
@@ -1070,10 +1069,6 @@ void reset_size_per_mon(Monitor *m, double total_left_stack_weight,
 	bool centered = m->pertag->ltidxs[tag]->id == CENTER_TILE;
 
 	wl_list_for_each(c, &server.clients, link) {
-		if (m->is_ws_overview && c->wsov_hidden &&
-			!workspace_overview_is_capturing_layout_on(m) &&
-			!workspace_overview_is_closing_on(m))
-			continue;
 		if (!VISIBLEON(c, m) || !ISFAKETILED(c))
 			continue;
 
@@ -1114,13 +1109,6 @@ void reset_size_per_mon(Monitor *m, double total_left_stack_weight,
 	}
 }
 
-static bool wsov_hidden_from_arrange(Monitor *m, Client *c) {
-	if (workspace_overview_is_capturing_layout_on(m))
-		return false;
-	return m->is_ws_overview && c->wsov_hidden &&
-		   !workspace_overview_is_closing_on(m);
-}
-
 void pre_calculate_before_arrange(Monitor *m, bool want_animation,
 								  bool from_view, bool only_calculate) {
 	Client *c = NULL;
@@ -1152,17 +1140,15 @@ void pre_calculate_before_arrange(Monitor *m, bool want_animation,
 
 	wl_list_for_each(c, &server.clients, link) {
 		bool visible = VISIBLEON(c, m);
-		if (!only_calculate && !workspace_overview_is_capturing_layout_on(m) &&
+		if (!only_calculate &&
 			VISIBLEON(m->sel, m) && !ISFULLSCREEN(m->sel) &&
 			!m->sel->isoverlay &&
 			!(config.float_full_to_top && m->sel->isfloating) &&
-			!wsov_hidden_from_arrange(m, m->sel) && visible &&
+			visible &&
 			ISFULLSCREEN(c) && !c->isoverlay) {
 			clear_fullscreen_and_maximize_screen_state(c);
 		}
 
-		if (wsov_hidden_from_arrange(m, c))
-			continue;
 		if (c->group_bar && c->group_bar->scene->node.enabled) {
 			client_check_tab_node_visible(c);
 		}
@@ -1206,8 +1192,6 @@ void pre_calculate_before_arrange(Monitor *m, bool want_animation,
 
 	wl_list_for_each(c, &server.clients, link) {
 		if (c->iskilling)
-			continue;
-		if (wsov_hidden_from_arrange(m, c))
 			continue;
 
 		if (c->mon == m) {
@@ -1473,5 +1457,4 @@ void arrange(Monitor *m, bool want_animation, bool from_view) {
 	}
 
 	printstatus(IPC_WATCH_ARRANGGE);
-	workspace_overview_layout_changed(m);
 }

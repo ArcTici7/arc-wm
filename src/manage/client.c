@@ -23,8 +23,6 @@
 #include "arcwm/manage/monitor.h"
 #include "arcwm/manage/xwayland_primary.h"
 #include "arcwm/overview/overview.h"
-#include "arcwm/switcher/switcher.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include "arcwm/animation/common.h"
 #include <fcntl.h>
 #include <scenefx/render/fx_renderer/fx_renderer.h>
@@ -1981,8 +1979,7 @@ void apply_window_snap(Client *c) {
 	/* Workspace overview keeps the drop position under the pointer. Applying
 	 * edge/window snapping here shifts the final window away from the preview.
 	 */
-	if (!c->isfloating || !config.enable_floating_snap ||
-		workspace_overview_is_active_on(c->mon))
+	if (!c->isfloating || !config.enable_floating_snap)
 		return;
 
 	wl_list_for_each(tc, &server.clients, link) {
@@ -2240,7 +2237,6 @@ void init_client_properties(Client *c) {
 	c->tab_prev = NULL;
 	c->tab_next = NULL;
 	c->tag_visible = false;
-	c->wsov_hidden = false;
 	c->snapshot_temp_visible = false;
 	c->is_surface_hidden = false;
 	c->grid_col_per = 1.0f;
@@ -2551,7 +2547,6 @@ void handle_client_map(struct wl_listener *listener, void *data) {
 	// make sure the animation is open type
 	c->is_pending_open_animation = true;
 	resize(c, c->geom, (ResizeOpts){.interact = 0});
-	workspace_overview_client_added(c);
 	printstatus(IPC_WATCH_ARRANGGE);
 }
 
@@ -2565,9 +2560,6 @@ static bool client_xdg_size_pending(Client *c) {
 void handle_client_commit(struct wl_listener *listener, void *data) {
 	Client *c = wl_container_of(listener, c, commit);
 	struct wlr_box *new_geo;
-
-	if (c->mon && c->mon->is_ws_overview)
-		workspace_overview_client_commit(c);
 
 	/* Overview card nodes are independent scene_surfaces that auto-update on
 	 * commit; nothing to handle here. */
@@ -2688,16 +2680,9 @@ void handle_client_unmap(struct wl_listener *listener, void *data) {
 	 */
 	Client *c = wl_container_of(listener, c, unmap);
 	Monitor *m = NULL;
-	Monitor *unmapped_mon = c->mon;
 	Client *nextfocus = NULL;
-	/* Capture this before removing c: the generic unmap path keeps using the
-	 * now-empty active tag and can otherwise clear the overview selection. */
-	bool wsov_active_workspace_emptied =
-		unmapped_mon && unmapped_mon->is_ws_overview &&
-		workspace_overview_active_workspace_will_empty(c);
 	c->iskilling = 1;
 	client_drag_card_cancel(c);
-	switcher_remove_client(c);
 	struct ScrollerStackNode *target_node =
 		c->mon ? find_scroller_node(
 					 c->mon->pertag->scroller_state[get_client_tag_idx(c)], c)
@@ -2730,7 +2715,6 @@ void handle_client_unmap(struct wl_listener *listener, void *data) {
 	}
 	if (!replaced)
 		client_tag_states_remove(c);
-	workspace_overview_client_removed(c);
 
 	if (c == server.grab_client) {
 		server.cursor_mode = CurNormal;
@@ -2866,10 +2850,6 @@ void handle_client_unmap(struct wl_listener *listener, void *data) {
 	if (c->type == XDGShell)
 		client_cleanup_wayland_surface_scaling(c);
 	wlr_scene_node_destroy(&c->scene->node);
-	/* This must run after client_set_monitor() and the generic focus cleanup.
-	 */
-	workspace_overview_client_unmapped(c, unmapped_mon,
-									   wsov_active_workspace_emptied);
 	printstatus(IPC_WATCH_ARRANGGE);
 	pointer_process_motion(0, NULL, 0, 0, 0, 0);
 }
@@ -2906,8 +2886,6 @@ void handle_client_destroy(struct wl_listener *listener, void *data) {
 		wl_list_remove(&c->destroy_decoration.link);
 		wl_list_remove(&c->set_decoration_mode.link);
 	}
-	switcher_remove_client(c);
-	workspace_overview_client_removed(c);
 	pointer_client_destroyed(c);
 	client_tag_states_remove(c);
 	free(c);
@@ -2969,7 +2947,6 @@ void handle_client_set_title(struct wl_listener *listener, void *data) {
 
 	const char *title = client_get_title(c);
 	client_update_group_bar_title(c);
-	workspace_overview_client_title_changed(c);
 
 	struct wayland_string wayland_title;
 	const char *clamped_title = wayland_string_set(&wayland_title, title);
@@ -3353,9 +3330,6 @@ void client_view_on_monitor(const Arg *arg, bool want_animation, Monitor *m,
 	if (!m || (arg->ui != (~0 & TAGMASK) && m->isoverview)) {
 		return;
 	}
-	if (m->is_ws_overview && arg->ui != UINT32_MAX && (arg->ui & TAG0_MASK))
-		return;
-
 	if (arg->ui == 0) {
 		return;
 	}
@@ -3427,13 +3401,10 @@ void client_switch_view(const Arg *arg, bool want_animation) {
 }
 
 void tag_client(const Arg *arg, Client *target_client) {
-	bool tags_changed = false;
 	if (target_client && (arg->ui & (TAGMASK | TAG0_MASK))) {
 
-		uint32_t old_tags = target_client->tags;
 		target_client->tags =
 			(arg->ui & TAG0_MASK) ? TAG0_MASK : (arg->ui & TAGMASK);
-		tags_changed = old_tags != target_client->tags;
 		client_reparent_group(target_client);
 		if (arg->ui & TAG0_MASK) {
 			arrange(target_client->mon, false, false);
@@ -3445,8 +3416,6 @@ void tag_client(const Arg *arg, Client *target_client) {
 	}
 
 	client_focus(target_client, (FocusOpts){.lift = true});
-	if (tags_changed)
-		workspace_overview_client_tags_changed(target_client);
 	printstatus(IPC_WATCH_ARRANGGE);
 }
 
@@ -3725,7 +3694,6 @@ void client_set_fullscreen(
 
 	if (rearrange)
 		arrange(c->mon, false, false);
-	workspace_overview_client_stack_changed(c);
 }
 
 void client_set_fake_fullscreen(Client *c, int32_t fakefullscreen) {
@@ -4150,7 +4118,6 @@ void client_unpark(Client *c, Client *anchor) {
 
 void client_replace(Client *c, Client *w, bool is_group_change_member,
 					bool is_swallow) {
-	workspace_overview_client_replaced(w, c);
 	pointer_client_replaced(w, c);
 
 	c->bw = w->bw;
@@ -4210,7 +4177,6 @@ void client_replace(Client *c, Client *w, bool is_group_change_member,
 		wlr_scene_node_set_enabled(&w->jump_label_node->scene->node, false);
 
 	c->tag_visible = w->tag_visible;
-	c->wsov_hidden = w->wsov_hidden;
 	w->tag_visible = false;
 	client_update_visibility(w);
 	client_update_visibility(c);
@@ -4456,9 +4422,6 @@ bool client_should_visible(Client *c) {
 	if (!c || !c->scene)
 		return false;
 
-	if (c->wsov_hidden)
-		return false;
-
 	if (c->drag_card_tree)
 		return false;
 
@@ -4506,10 +4469,6 @@ static void client_update_input_penetration(Client *c) {
 void client_update_visibility(Client *c) {
 	if (!c || !c->scene)
 		return;
-
-	if (c->wsov_hidden && c->mon && !c->mon->is_ws_overview &&
-		!workspace_overview_is_closing_on(c->mon))
-		c->wsov_hidden = false;
 
 	client_update_input_penetration(c);
 
@@ -5248,8 +5207,6 @@ void handle_xwayland_surface_commit(struct wl_listener *listener, void *data) {
 	/* After scene processing, force the root surface to display its logical
 	 * size. */
 	client_update_xwayland_dest_size(c);
-	if (c->mon && c->mon->is_ws_overview)
-		workspace_overview_client_commit(c);
 }
 
 void handle_xwayland_surface_associate(struct wl_listener *listener,

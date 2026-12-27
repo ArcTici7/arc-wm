@@ -13,7 +13,6 @@
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
 #include "arcwm/manage/drag_effects.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include <limits.h>
 #include <math.h>
 #include <scenefx/types/wlr_scene.h>
@@ -521,70 +520,34 @@ static Client *client_drag_group_bar_target_at(double x, double y,
 	return target != ignore ? target : NULL;
 }
 
-void client_drag_update_wsov_drop_area(Client *c, double x, double y) {
-	Client *target = NULL;
-	Client *drop_target = NULL;
-
-	if (c && c->drag_to_tile) {
-		target = client_drag_group_bar_target_at(x, y, c);
-		if (config.drag_tile_to_tile)
-			drop_target = target ? target : client_drag_find_closest_tiled(c);
-		else
-			drop_target = target;
-	}
-	server.drop_to_group = target != NULL;
-
-	if (drop_target == server.drop_client) {
-		if (drop_target) {
-			drop_target->enable_drop_area_draw = true;
-			client_set_drop_area(drop_target);
-		}
-		return;
-	}
-	if (server.drop_client) {
-		server.drop_client->enable_drop_area_draw = false;
-		client_set_drop_area(server.drop_client);
-	}
-	server.drop_client = drop_target;
-	if (server.drop_client) {
-		server.drop_client->enable_drop_area_draw = true;
-		client_set_drop_area(server.drop_client);
-	}
-}
-
-void client_drag_motion(Client *c, double x, double y, bool wsov_drop_target) {
+void client_drag_motion(Client *c, double x, double y) {
 	if (!c || server.cursor_mode != CurMove)
 		return;
 
 	c->iscustomsize = 1;
 	Client *target = NULL;
-	if (c->drag_to_tile && !wsov_drop_target)
+	if (c->drag_to_tile)
 		target = client_drag_group_bar_target_at(x, y, c);
 	server.drop_to_group = target != NULL;
 
 	Client *closest = NULL;
-	if (!wsov_drop_target) {
-		if (config.drag_tile_to_tile && c->drag_to_tile)
-			closest = target ? target : client_drag_find_closest_tiled(c);
-		else
-			closest = target;
-	}
+	if (config.drag_tile_to_tile && c->drag_to_tile)
+		closest = target ? target : client_drag_find_closest_tiled(c);
+	else
+		closest = target;
 
-	if (c->drag_card_tree)
-		workspace_overview_handle_normal_drag_motion(x, y);
-
-	if (!wsov_drop_target && closest && server.drop_client &&
+	if (closest && server.drop_client &&
 		closest != server.drop_client) {
 		server.drop_client->enable_drop_area_draw = false;
 		client_set_drop_area(server.drop_client);
 		server.drop_client = closest;
 		server.drop_client->enable_drop_area_draw = true;
 		client_set_drop_area(server.drop_client);
-	} else if (!wsov_drop_target && closest) {
+	} else if (closest) {
 		server.drop_client = closest;
 		server.drop_client->enable_drop_area_draw = true;
 		client_set_drop_area(server.drop_client);
-	} else if (!wsov_drop_target && server.drop_client) {
+	} else if (server.drop_client) {
 		server.drop_client->enable_drop_area_draw = false;
 		client_set_drop_area(server.drop_client);
 		server.drop_client = NULL;

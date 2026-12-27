@@ -10,7 +10,6 @@
 #include "arcwm/layout/arrange.h"
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include <scenefx/types/wlr_scene.h>
 #include <wlr/types/wlr_seat.h>
 #include <wlr/types/wlr_compositor.h>
@@ -275,7 +274,6 @@ void handle_layer_surface_map(struct wl_listener *listener, void *data) {
 	// exclusive surface.
 	arrange_layers(l->mon);
 	reset_exclusive_layers_focus(l->mon);
-	workspace_overview_layers_changed(l);
 	printstatus(IPC_WATCH_LAST_OPEN_SURFACE);
 }
 
@@ -318,7 +316,6 @@ void handle_layer_surface_commit(struct wl_listener *listener, void *data) {
 	// Empty buffer: only hides; the mapped state is unchanged.
 	if (l->mapped && !layer_surface->surface->buffer) {
 		wlr_scene_node_set_enabled(&l->scene->node, false);
-		workspace_overview_layers_changed(l);
 		return;
 	} else {
 		wlr_scene_node_set_enabled(&l->scene->node, true);
@@ -367,7 +364,6 @@ void handle_layer_surface_commit(struct wl_listener *listener, void *data) {
 	if (layer_surface->current.committed == 0 && !mapped_changed) {
 		/* Buffer-only commits do not change the layer state, but they still
 		 * need to refresh workspace previews. */
-		workspace_overview_layers_changed(l);
 		return;
 	}
 	l->mapped = layer_surface->surface->mapped;
@@ -392,8 +388,6 @@ void handle_layer_surface_commit(struct wl_listener *listener, void *data) {
 		WLR_LAYER_SURFACE_V1_STATE_KEYBOARD_INTERACTIVITY) {
 		reset_exclusive_layers_focus(l->mon);
 	}
-
-	workspace_overview_layers_changed(l);
 
 	if (mapped_changed) {
 		pointer_process_motion(0, NULL, 0, 0, 0, 0);
@@ -606,7 +600,6 @@ void handle_layer_surface_unmap(struct wl_listener *listener, void *data) {
 
 	if (l->layer_surface->output && (l->mon = l->layer_surface->output->data))
 		arrange_layers(l->mon);
-	workspace_overview_layers_changed(l);
 
 	reset_exclusive_layers_focus(l->mon);
 

@@ -11,8 +11,6 @@
 #include "arcwm/manage/client.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
-#include "arcwm/switcher/switcher.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include <wlr/types/wlr_seat.h>
 #include <wlr/backend/libinput.h>
 #include <wlr/interfaces/wlr_keyboard.h>
@@ -726,10 +724,6 @@ void handle_keyboard_key(struct wl_listener *listener, void *data) {
 
 	int32_t handled = 0;
 	uint32_t mods = wlr_keyboard_get_modifiers(group->keyboard);
-	bool wsov_active = !server.session_locked &&
-					   workspace_overview_is_active_on(server.selected_monitor);
-	bool wsov_intercepts_keyboard = wsov_active && !server.exclusive_focus;
-
 	wlr_idle_notifier_v1_notify_activity(server.idle_notifier, server.seat);
 
 	// In overcircle mode, releasing the mode key exits overview.
@@ -740,18 +734,6 @@ void handle_keyboard_key(struct wl_listener *listener, void *data) {
 		event->state == WL_KEYBOARD_KEY_STATE_RELEASED &&
 		ISMODEKEYCODE(keycode)) {
 		toggle_overview(&(Arg){0});
-	}
-
-	if (switcher_is_active()) {
-		if (server.session_locked) {
-			switcher_close();
-		} else if (!group->virtual_keyboard &&
-				   event->state == WL_KEYBOARD_KEY_STATE_RELEASED &&
-				   ISMODEKEYCODE(keycode)) {
-			switcher_commit();
-			group->nsyms = 0;
-			wl_event_source_timer_update(group->key_repeat_source, 0);
-		}
 	}
 
 	if (config.cursor_hide_on_keypress && !server.cursor_hidden &&
@@ -776,34 +758,6 @@ void handle_keyboard_key(struct wl_listener *listener, void *data) {
 		keyboard_is_bound_key(keycode)) {
 		keyboard_unmark_bound_key(keycode);
 		handled = 1;
-	}
-
-	/* The workspace overview is modal. Presses which are not bindings and
-	 * are not handled by its navigation must not leak to a hidden client.
-	 * Mark the press so its matching release is swallowed without changing
-	 * the normal handling of keys which were already held before entry. */
-	if (wsov_intercepts_keyboard &&
-		event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
-		/* Mark before navigation can move focus. client_notify_enter() excludes
-		 * consumed keycodes, so the held navigation key is not replayed to the
-		 * newly focused client. */
-		keyboard_mark_bound_key(keycode);
-
-		/* Configured shortcuts keep priority while the workspace overview is
-		 * open. Only unmodified keys which did not match a binding navigate. */
-		if (!handled && CLEANMASK(mods) == 0) {
-			for (i = 0; i < nsyms; i++) {
-				if (workspace_overview_handle_key(syms[i])) {
-					handled = 1;
-					break;
-				}
-			}
-		}
-
-		server.last_hold_keycode = 0;
-		group->nsyms = 0;
-		wl_event_source_timer_update(group->key_repeat_source, 0);
-		return;
 	}
 
 	if (handled && group->keyboard->repeat_info.delay > 0 &&
@@ -849,7 +803,7 @@ void handle_keyboard_key(struct wl_listener *listener, void *data) {
 #endif
 		;
 	/* passed keys don't get repeated */
-	if (!wsov_active && pass && syms)
+	if (pass && syms)
 		hit_global = keyboard_process_global_keypress(
 			last_surface, group->keyboard, event, mods, syms[0], keycode);
 

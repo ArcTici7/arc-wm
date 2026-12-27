@@ -20,7 +20,6 @@
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/xwayland_primary.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include <fcntl.h>
 #include <scenefx/render/fx_renderer/fx_renderer.h>
 #include <scenefx/types/wlr_scene.h>
@@ -920,8 +919,6 @@ void handle_output_destroy(struct wl_listener *listener, void *data) {
 	wlr_scene_output_destroy(m->scene_output);
 	m->scene_output = NULL;
 
-	workspace_overview_monitor_destroy(m);
-
 	Client *c, *ctmp;
 	wl_list_for_each_safe(c, ctmp, &server.fadeout_clients, fadeout_link) {
 		if (c->mon != m) {
@@ -1260,11 +1257,6 @@ void handle_output_layout_change(struct wl_listener *listener, void *data) {
 	 * it's at the wrong position after all. */
 	wlr_cursor_move(server.cursor, NULL, 0, 0);
 
-	wl_list_for_each(m, &server.monitors, link) {
-		if (m->wlr_output->enabled)
-			workspace_overview_monitor_changed(m);
-	}
-
 	wlr_output_manager_v1_set_configuration(server.output_manager,
 											output_config);
 
@@ -1456,11 +1448,6 @@ void handle_output_frame(struct wl_listener *listener, void *data) {
 	if (m->skiping_frame) {
 		monitor_stop_skip_frame_timer(m);
 	}
-
-	/* WSOV nodes are shared scene nodes; every output must refresh before
-	 * commit. */
-	if (workspace_overview_is_active())
-		workspace_overview_prepare_output_frame(m);
 
 	arcwm_scene_output_commit(m->scene_output, &m->pending);
 

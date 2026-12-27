@@ -11,7 +11,7 @@ static bool seat_surface_is_overview_client(struct wlr_surface *surface) {
 		return false;
 
 	return client && client->mon &&
-		   (client->mon->isoverview || client->mon->is_ws_overview);
+		   client->mon->isoverview;
 }
 
 static bool seat_pointer_focus_is_overview_client(struct wlr_seat *seat) {
@@ -21,8 +21,7 @@ static bool seat_pointer_focus_is_overview_client(struct wlr_seat *seat) {
 
 static bool seat_input_is_pointer_blocked(struct wlr_seat *seat) {
 	return (server.selected_monitor &&
-			(server.selected_monitor->isoverview ||
-			 server.selected_monitor->is_ws_overview)) ||
+			server.selected_monitor->isoverview) ||
 		   seat_pointer_focus_is_overview_client(seat);
 }
 

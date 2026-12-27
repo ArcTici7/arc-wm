@@ -13,7 +13,6 @@
 #include "arcwm/manage/layer.h"
 #include "arcwm/manage/monitor.h"
 #include "arcwm/overview/overview.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 
 #include <ctype.h>
 #include <drm_fourcc.h>
@@ -77,7 +76,6 @@ static void refresh_capture_shields(void) {
 			}
 		}
 	}
-	workspace_overview_refresh_capture_shields();
 }
 
 static const LayoutMapping layout_mappings[] = {

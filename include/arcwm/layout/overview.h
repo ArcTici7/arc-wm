@@ -12,11 +12,5 @@
 static inline void overview(Monitor *m) {
 	(void)m;
 }
-static inline void begin_jump_mode(Monitor *m) {
-	(void)m;
-}
-static inline void finish_jump_mode(Monitor *m) {
-	(void)m;
-}
 
 #endif

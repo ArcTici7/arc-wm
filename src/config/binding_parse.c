@@ -14,7 +14,6 @@
 #include "arcwm/dispatch/bind.h"
 #include "arcwm/input/pointer.h"
 #include "arcwm/manage/client.h"
-#include "arcwm/switcher/switcher.h"
 #include <wlr/types/wlr_keyboard.h>
 
 static struct xkb_keymap *reference_keymap_instance = NULL;

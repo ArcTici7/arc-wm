@@ -22,7 +22,6 @@
 #include "arcwm/manage/misc.h"
 #include "arcwm/manage/monitor.h"
 #include "arcwm/overview/overview.h"
-#include "arcwm/workspace_overview/workspace_overview.h"
 #include "arcwm/animation/common.h"
 #include <fcntl.h>
 #include <unistd.h>
@@ -655,7 +654,6 @@ int32_t smart_kill_client(const Arg *arg) {
 	client_focus(client_focus_top(server.selected_monitor),
 				 (FocusOpts){.lift = true});
 	arrange(c->mon, false, false);
-	workspace_overview_client_tags_changed(c);
 	return 0;
 }
 
@@ -853,7 +851,6 @@ int32_t restore_minimized(const Arg *arg) {
 	client_set_floating(c, isfloating_before_scratchpad, true);
 	client_update_border_color(c);
 	client_focus(c, (FocusOpts){.lift = true});
-	workspace_overview_client_tags_changed(c);
 	pointer_warp_to_client(c);
 	return 0;
 }
@@ -1629,7 +1626,7 @@ static void special_tag_prepare_target(Monitor *target) {
 
 // toggle the special workspace view on a given monitor
 void toggle_special_tag_mon(Monitor *m) {
-	if (!m || m->isoverview || workspace_overview_is_active_on(m))
+	if (!m || m->isoverview)
 		return;
 
 	set_selected_monitor(m);
@@ -1652,8 +1649,7 @@ int32_t toggle_special_tag(const Arg *arg) {
 }
 
 static void tag_special_tag_internal(const Arg *arg, bool silent) {
-	if (!server.selected_monitor ||
-		workspace_overview_is_active_on(server.selected_monitor))
+	if (!server.selected_monitor)
 		return;
 	Client *c = arg->tc ? arg->tc : server.selected_monitor->sel;
 	if (!c)
@@ -1762,8 +1758,6 @@ int32_t toggle_global(const Arg *arg) {
 	}
 	c->isglobal ^= 1;
 	client_update_border_color(c);
-	if (workspace_overview_is_active_on(c->mon))
-		arrange(c->mon, false, false);
 	return 0;
 }
 
@@ -1809,8 +1803,6 @@ int32_t toggle_overlay(const Arg *arg) {
 
 	client_reparent_group(c);
 	client_update_border_color(c);
-	if (workspace_overview_is_active_on(c->mon))
-		arrange(c->mon, false, false);
 	return 0;
 }
 
@@ -1848,7 +1840,6 @@ int32_t toggle_tag(const Arg *arg) {
 		client_focus(client_focus_top(server.selected_monitor),
 					 (FocusOpts){.lift = true});
 		arrange(server.selected_monitor, false, false);
-		workspace_overview_client_tags_changed(sel);
 	}
 	printstatus(IPC_WATCH_ARRANGGE);
 	return 0;
@@ -2218,7 +2209,7 @@ void set_overview(const Arg *arg, bool enter, Monitor *m) {
 	bool only_current = false;
 	uint32_t current_tags = 0;
 
-	if (!arg || !m || m->is_ws_overview)
+	if (!arg || !m)
 		return;
 
 	only_current = arg->i == 1;
@@ -2227,8 +2218,6 @@ void set_overview(const Arg *arg, bool enter, Monitor *m) {
 
 	if (!enter) {
 		m->ov_tab_layout = 0;
-		if (m->is_jump_mode)
-			finish_jump_mode(m);
 	}
 
 	if (enter) {
