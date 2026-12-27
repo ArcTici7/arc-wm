@@ -315,19 +315,6 @@ typedef struct {
 } AxisBinding;
 
 typedef struct {
-	uint32_t mod;
-	uint32_t motion;
-	uint32_t fingers_count;
-	int32_t (*func)(const Arg *);
-	Arg arg;
-	char mode[28];
-	bool iscommonmode;
-	bool isdefaultmode;
-	int line_number;
-	int file_index;
-} GestureBinding;
-
-typedef struct {
 	enum wlr_switch_type type;
 	enum wlr_switch_state state;
 } SwitchAction;
@@ -428,11 +415,6 @@ typedef struct {
 	int32_t dwindle_drop_simple_split;
 	int32_t dwindle_manual_split;
 	float dwindle_split_ratio;
-
-	int32_t hotarea_size;
-	int32_t hotarea_corner;
-	int32_t enable_hotarea;
-	int32_t hotarea_disable_on_fullscreen;
 
 	char *jump_labels;
 	uint32_t cursor_hide_timeout;
@@ -571,9 +553,6 @@ typedef struct {
 	SwitchBinding *switch_bindings;
 	int32_t switch_bindings_count;
 
-	GestureBinding *gesture_bindings;
-	int32_t gesture_bindings_count;
-
 	ConfigEnv **env;
 	int32_t env_count;
 
@@ -661,8 +640,6 @@ int32_t parse_circle_direction(const char *str);
 
 int32_t parse_direction(const char *str);
 
-int32_t parse_gesture_direction(const char *str);
-
 int32_t parse_monitor_arg(const char *str);
 
 int32_t parse_force(const char *str);
@@ -698,8 +675,6 @@ bool check_mouse_binding_conflicts(Config *config);
 bool check_axis_binding_conflicts(Config *config);
 
 bool check_switch_binding_conflicts(Config *config);
-
-bool check_gesture_binding_conflicts(Config *config);
 
 void free_circle_layout(Config *config);
 
@@ -739,7 +714,6 @@ void run_exec();
 void run_exec_once();
 
 bool parse_option(Config *config, char *key, char *value, int line_number);
-
 
 bool parse_config_file(Config *config, const char *file_path, bool must_exist);
 char **config_get_file_paths(int *count);

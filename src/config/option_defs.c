@@ -548,14 +548,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		config->dwindle_manual_split = atoi(value);
 	} else if (strcmp(key, "dwindle_split_ratio") == 0) {
 		config->dwindle_split_ratio = atof(value);
-	} else if (strcmp(key, "hotarea_size") == 0) {
-		config->hotarea_size = atoi(value);
-	} else if (strcmp(key, "hotarea_corner") == 0) {
-		config->hotarea_corner = atoi(value);
-	} else if (strcmp(key, "enable_hotarea") == 0) {
-		config->enable_hotarea = atoi(value);
-	} else if (strcmp(key, "hotarea_disable_on_fullscreen") == 0) {
-		config->hotarea_disable_on_fullscreen = atoi(value);
 	} else if (strcmp(key, "jump_labels") == 0) {
 		if (config->jump_labels)
 			free(config->jump_labels);
@@ -2301,100 +2293,6 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 			config->switch_bindings_count++;
 		}
 
-	} else if (strncmp(key, "gesturebind", 11) == 0) {
-		config->gesture_bindings = realloc(
-			config->gesture_bindings,
-			(config->gesture_bindings_count + 1) * sizeof(GestureBinding));
-		if (!config->gesture_bindings) {
-			arcwm_error(false, WLR_ERROR,
-						"Failed to allocate "
-						"memory for axis gesturebind\n");
-			return false;
-		}
-
-		GestureBinding *binding =
-			&config->gesture_bindings[config->gesture_bindings_count];
-		memset(binding, 0, sizeof(GestureBinding));
-		set_binding_keymode(config, binding->mode, &binding->iscommonmode,
-							&binding->isdefaultmode);
-		binding->line_number = line_number;
-		binding->file_index = config_current_file_index();
-
-		char mod_str[256], motion_str[256], fingers_count_str[256],
-			func_name[256], arg_value[256] = "0\0", arg_value2[256] = "0\0",
-							arg_value3[256] = "0\0", arg_value4[256] = "0\0",
-							arg_value5[256] = "0\0";
-		if (sscanf(value,
-				   "%255[^,],%255[^,],%255[^,],%255[^,],%255[^,],%255[^"
-				   ",],%255["
-				   "^,],%255[^,],%255[^\n]",
-				   mod_str, motion_str, fingers_count_str, func_name, arg_value,
-				   arg_value2, arg_value3, arg_value4, arg_value5) < 4) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid gesturebind "
-						"format: \033[1m\033[31m%s\033[0m\n",
-						value);
-			return false;
-		}
-
-		trim_whitespace(mod_str);
-		trim_whitespace(motion_str);
-		trim_whitespace(fingers_count_str);
-		trim_whitespace(func_name);
-		trim_whitespace(arg_value);
-		trim_whitespace(arg_value2);
-		trim_whitespace(arg_value3);
-		trim_whitespace(arg_value4);
-		trim_whitespace(arg_value5);
-
-		binding->mod = parse_mod(mod_str);
-		binding->motion = parse_gesture_direction(motion_str);
-		binding->fingers_count = atoi(fingers_count_str);
-		if (binding->motion == UNDIR) {
-			arcwm_error(false, WLR_ERROR,
-						"Invalid gesturebind direction: "
-						"\033[1m\033[31m%s\033[0m\n",
-						motion_str);
-			return false;
-		}
-		binding->arg.i = 0;
-		binding->arg.i2 = 0;
-		binding->arg.f = 0.0f;
-		binding->arg.f2 = 0.0f;
-		binding->arg.ui = 0;
-		binding->arg.ui2 = 0;
-		binding->arg.v = NULL;
-		binding->arg.v2 = NULL;
-		binding->arg.v3 = NULL;
-		binding->arg.tc = NULL;
-		binding->func =
-			parse_func_name(func_name, &binding->arg, arg_value, arg_value2,
-							arg_value3, arg_value4, arg_value5);
-
-		if (!binding->func || binding->mod == UINT32_MAX) {
-			if (binding->arg.v) {
-				free(binding->arg.v);
-				binding->arg.v = NULL;
-			}
-			if (binding->arg.v2) {
-				free(binding->arg.v2);
-				binding->arg.v2 = NULL;
-			}
-			if (binding->arg.v3) {
-				free(binding->arg.v3);
-				binding->arg.v3 = NULL;
-			}
-			if (!binding->func)
-				arcwm_error(false, WLR_ERROR,
-							"Unknown "
-							"dispatch in "
-							"axisbind: \033[1m\033[31m%s\033[0m\n",
-							func_name);
-			return false;
-		} else {
-			config->gesture_bindings_count++;
-		}
-
 	} else if (strncmp(key, "source_optional", 15) == 0) {
 		parse_config_file(config, value, false);
 	} else if (strncmp(key, "source", 6) == 0) {
@@ -2458,10 +2356,6 @@ void set_value_default() {
 	config.log_level = WLR_ERROR;
 	config.numlockon = 0;
 	config.capslock = 0;
-	config.hotarea_size = 10;
-	config.hotarea_corner = BOTTOM_LEFT;
-	config.enable_hotarea = 0;
-	config.hotarea_disable_on_fullscreen = 1;
 	config.smartgaps = 0;
 	config.monocle_right_button_close = 0;
 	config.sloppyfocus = 1;
@@ -2781,11 +2675,6 @@ void override_config(void) {
 	config.dwindle_manual_split = CLAMP_INT(config.dwindle_manual_split, 0, 1);
 	config.dwindle_split_ratio =
 		CLAMP_FLOAT(config.dwindle_split_ratio, 0.05f, 0.95f);
-	config.hotarea_size = CLAMP_INT(config.hotarea_size, 1, 1000);
-	config.hotarea_corner = CLAMP_INT(config.hotarea_corner, 0, 3);
-	config.enable_hotarea = CLAMP_INT(config.enable_hotarea, 0, 1);
-	config.hotarea_disable_on_fullscreen =
-		CLAMP_INT(config.hotarea_disable_on_fullscreen, 0, 1);
 	config.xwayland_persistence = CLAMP_INT(config.xwayland_persistence, 0, 1);
 	config.xwayland_ignore_scale =
 		CLAMP_INT(config.xwayland_ignore_scale, 0, 1);
