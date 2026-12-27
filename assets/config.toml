@@ -213,7 +213,6 @@ overlay_color = 0x14a57cff
 "SUPER+i" = "minimized,"
 "SUPER+o" = "toggleoverlay,"
 "SUPER+SHIFT+I" = "restore_minimized"
-"ALT+z" = "toggle_scratchpad"
 
 # scroller layout
 "ALT+e" = "set_proportion,1.0"
@@ -306,44 +305,42 @@ overlay_color = 0x14a57cff
 "none+right+4" = "viewprev_have_client"
 "none+left+4" = "viewnext_have_client"
 
-# layout support:
-# tile,scroller,grid,deck,monocle,center_tile,vertical_tile,vertical_scroller
 
 [[rule.tag_rule]]
 id = 1
-layout_name = "tile"
+layout_name = "dwindle"
 
 [[rule.tag_rule]]
 id = 2
-layout_name = "tile"
+layout_name = "dwindle"
 
 [[rule.tag_rule]]
 id = 3
-layout_name = "tile"
+layout_name = "dwindle"
 
 [[rule.tag_rule]]
 id = 4
-layout_name = "tile"
+layout_name = "dwindle"
 
 [[rule.tag_rule]]
 id = 5
-layout_name = "tile"
+layout_name = "dwindle"
 
 [[rule.tag_rule]]
 id = 6
-layout_name = "tile"
+layout_name = "dwindle"
 
 [[rule.tag_rule]]
 id = 7
-layout_name = "tile"
+layout_name = "dwindle"
 
 [[rule.tag_rule]]
 id = 8
-layout_name = "tile"
+layout_name = "dwindle"
 
 [[rule.tag_rule]]
 id = 9
-layout_name = "tile"
+layout_name = "dwindle"
 
 # layer rule
 
