@@ -1,16 +1,16 @@
-#include "mango/manage/layer.h"
-#include "mango/animation/common.h"
-#include "mango/animation/layer.h"
-#include "mango/common/log.h"
-#include "mango/common/scene_node.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/input/pointer.h"
-#include "mango/ipc/ipc.h"
-#include "mango/layout/arrange.h"
-#include "mango/manage/client.h"
-#include "mango/manage/monitor.h"
-#include "mango/workspace_overview/workspace_overview.h"
+#include "arcwm/manage/layer.h"
+#include "arcwm/animation/common.h"
+#include "arcwm/animation/layer.h"
+#include "arcwm/common/log.h"
+#include "arcwm/common/scene_node.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/input/pointer.h"
+#include "arcwm/ipc/ipc.h"
+#include "arcwm/layout/arrange.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/monitor.h"
+#include "arcwm/workspace_overview/workspace_overview.h"
 #include <scenefx/types/wlr_scene.h>
 #include <wlr/types/wlr_seat.h>
 #include <wlr/types/wlr_compositor.h>
@@ -412,7 +412,7 @@ bool popup_unconstrain(Popup *popup) {
 
 	struct wlr_scene_node *parent_node = wlr_popup->parent->data;
 	if (!parent_node) {
-		mango_error(true, WLR_ERROR, "Popup parent has no scene node");
+		arcwm_error(true, WLR_ERROR, "Popup parent has no scene node");
 		return false;
 	}
 
@@ -569,9 +569,9 @@ void handle_new_layer_surface(struct wl_listener *listener, void *data) {
 		layer_surface->current.layer < ZWLR_LAYER_SHELL_V1_LAYER_TOP
 			? server.layers[LyrTop]
 			: scene_layer);
-	mango_scene_node_set(&l->scene->node, LayerShell, l);
+	arcwm_scene_node_set(&l->scene->node, LayerShell, l);
 	/* Popups live in their own tree, so they carry their own payload. */
-	mango_scene_node_set(&l->popups->node, LayerShell, l);
+	arcwm_scene_node_set(&l->popups->node, LayerShell, l);
 
 	LISTEN(&l->scene->node.events.destroy, &l->destroy,
 		   handle_layer_node_destroy);

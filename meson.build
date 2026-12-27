@@ -80,7 +80,7 @@ c_args = [
 ]
 
 if libscenefx_dep.found()
-  c_args += '-DMANGO_SCENEFX'
+  c_args += '-DARCWM_SCENEFX'
 endif
 
 # add debug args only when debug option is enabled
@@ -104,17 +104,17 @@ endif
 
 # Auto-include every .c file under src/ (recursively) so new source files
 # are picked up at `meson setup` time without editing this file.
-# NOTE: mmsg/mmsg.c lives outside src/ on purpose (separate binary, own main()).
+# NOTE: arctl/arctl.c lives outside src/ on purpose (separate binary, own main()).
 find = find_program('find')
-mango_sources = files(run_command(find, 'src', '-name', '*.c', check: true).stdout().split())
+arcwm_sources = files(run_command(find, 'src', '-name', '*.c', check: true).stdout().split())
 
-mango_inc = include_directories('.', 'include')
+arcwm_inc = include_directories('.', 'include')
 
 executable('arcwm',
-  mango_sources,
+  arcwm_sources,
 
   wayland_sources,
-  include_directories : mango_inc,
+  include_directories : arcwm_inc,
   dependencies : [
     libm,
     libdrm,
@@ -139,7 +139,7 @@ executable('arcwm',
   link_args : link_args,
 )
 
-# build mmsg
+# build arctl
 
 wayland_scanner_client_header = generator(
   wayland_scanner,
@@ -153,16 +153,16 @@ wayland_scanner_private_code = generator(
   arguments: ['private-code', '@INPUT@', '@OUTPUT@']
 )
 
-# use generator in mmsg target
+# use generator in arctl target
 executable('arctl',
-  'mmsg/mmsg.c',
+  'arctl/arctl.c',
   'src/config/error_store.c',
   'src/common/log.c',
   'src/common/util.c',
 
   wayland_sources,
 
-  include_directories : mango_inc,
+  include_directories : arcwm_inc,
 
   dependencies: [
     libwayland_client_dep,
@@ -192,20 +192,20 @@ install_data('assets/config.toml', install_dir : join_paths(sysconfdir, 'arcwm')
 
 # Ship arcwm-session.target so that systemd user services declaring
 # WantedBy=graphical-session.target (portals, panels, ...) are started together
-# with the session. mango activates the target itself, see
+# with the session. arcwm activates the target itself, see
 # set_activation_env() in src/main.c
 install_data('assets/arcwm-session.target',
   install_dir : join_paths(prefix, 'lib/systemd/user'))
 
-# generate the mmsg man page at build time so the version always
+# generate the arctl man page at build time so the version always
 # matches the project version
-mmsg_man_conf = configuration_data()
-mmsg_man_conf.set('VERSION', meson.project_version())
+arctl_man_conf = configuration_data()
+arctl_man_conf.set('VERSION', meson.project_version())
 install_data(
   configure_file(
-    input : 'mmsg/mmsg.1.in',
+    input : 'arctl/arctl.1.in',
     output : 'arctl.1',
-    configuration : mmsg_man_conf,
+    configuration : arctl_man_conf,
   ),
   install_dir : join_paths(mandir, 'man1'),
 )

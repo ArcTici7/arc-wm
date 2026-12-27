@@ -1,5 +1,5 @@
-#include "mango/config/internal.h"
-#include "mango/config/parse.h"
+#include "arcwm/config/internal.h"
+#include "arcwm/config/parse.h"
 
 #include <ctype.h>
 #include <libgen.h>
@@ -10,26 +10,26 @@
 #include <string.h>
 #include <strings.h>
 
-#include "mango/animation/common.h"
-#include "mango/common/input-event-codes.h"
-#include "mango/common/log.h"
-#include "mango/common/server.h"
-#include "mango/common/util.h"
-#include "mango/config/error_store.h"
-#include "mango/config/watcher.h"
-#include "mango/dispatch/bind.h"
-#include "mango/input/device.h"
-#include "mango/input/keyboard.h"
-#include "mango/input/pointer.h"
-#include "mango/ipc/ipc.h"
-#include "mango/layout/arrange.h"
-#include "mango/layout/layout.h"
-#include "mango/manage/client.h"
-#include "mango/manage/layer.h"
-#include "mango/manage/misc.h"
-#include "mango/manage/monitor.h"
-#include "mango/manage/tab.h"
-#include "mango/switcher/switcher.h"
+#include "arcwm/animation/common.h"
+#include "arcwm/common/input-event-codes.h"
+#include "arcwm/common/log.h"
+#include "arcwm/common/server.h"
+#include "arcwm/common/util.h"
+#include "arcwm/config/error_store.h"
+#include "arcwm/config/watcher.h"
+#include "arcwm/dispatch/bind.h"
+#include "arcwm/input/device.h"
+#include "arcwm/input/keyboard.h"
+#include "arcwm/input/pointer.h"
+#include "arcwm/ipc/ipc.h"
+#include "arcwm/layout/arrange.h"
+#include "arcwm/layout/layout.h"
+#include "arcwm/manage/client.h"
+#include "arcwm/manage/layer.h"
+#include "arcwm/manage/misc.h"
+#include "arcwm/manage/monitor.h"
+#include "arcwm/manage/tab.h"
+#include "arcwm/switcher/switcher.h"
 #include <scenefx/types/wlr_scene.h>
 #include <unistd.h>
 #include <wlr/backend/libinput.h>
@@ -84,7 +84,7 @@ static bool resolve_config_path(const char *file_path, char *full_path,
 		} else {
 			const char *home = getenv("HOME");
 			if (!home) {
-				mango_error(false, WLR_ERROR,
+				arcwm_error(false, WLR_ERROR,
 							"HOME environment variable not set.\n");
 				return false;
 			}
@@ -94,7 +94,7 @@ static bool resolve_config_path(const char *file_path, char *full_path,
 			   (file_path[1] == '/' || file_path[1] == '\0')) {
 		const char *home = getenv("HOME");
 		if (!home) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"HOME environment variable not set.\n");
 			return false;
 		}
@@ -126,7 +126,7 @@ bool parse_config_file(Config *config, const char *file_path, bool must_exist) {
 	if (!file) {
 		current_file_index = saved_file_index;
 		if (must_exist) {
-			mango_error(false, WLR_ERROR,
+			arcwm_error(false, WLR_ERROR,
 						"Failed to open "
 						"config file: \033[1m\033[31m%s\033[0m\n",
 						file_path);
@@ -170,7 +170,7 @@ static void resolve_keybinding_layout(struct xkb_keymap *keymap,
 	char name[64] = {0};
 
 	xkb_keysym_get_name(binding->keysymcode.keysym, name, sizeof(name));
-	mango_error(false, WLR_ERROR,
+	arcwm_error(false, WLR_ERROR,
 				"Key '\033[1m\033[31m%s\033[0m' has no keycode in the "
 				"configured layouts; it is matched by keysym, which depends "
 				"on the active layout\n",
@@ -189,7 +189,7 @@ static void resolve_bindings_to_configured_layouts(Config *config) {
 	}
 
 	if (config->keymap == NULL) {
-		mango_error(false, WLR_ERROR,
+		arcwm_error(false, WLR_ERROR,
 					"Invalid xkb_rules_* layout; key names are resolved with "
 					"the us layout\n");
 

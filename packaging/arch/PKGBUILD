@@ -3,7 +3,7 @@ pkgver=0.1.0
 pkgrel=${ARCWM_REL:-1}
 pkgdesc='Dwindle-focused Wayland compositor, with its own wlroots and SceneFX'
 arch=('x86_64')
-url='https://github.com/mangowm/mango'
+url='https://github.com/ArcTici7/arc-wm'
 license=('GPL-3.0-or-later' 'MIT')
 depends=(cairo cjson glib2 glibc hwdata libdisplay-info libdrm libglvnd libinput
   libliftoff libxcb libxkbcommon mesa pango pcre2 pixman seatd systemd-libs
