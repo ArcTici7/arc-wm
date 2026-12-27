@@ -1849,17 +1849,6 @@ int32_t toggle_gaps(const Arg *arg) {
 	return 0;
 }
 
-int32_t toggle_group_bar(const Arg *arg) {
-	config.always_show_group_bar ^= 1;
-
-	Monitor *m = NULL;
-	wl_list_for_each(m, &server.monitors, link) {
-		if (m->wlr_output->enabled)
-			arrange(m, false, false);
-	}
-	return 0;
-}
-
 int32_t toggle_maximize_screen(const Arg *arg) {
 	if (!server.selected_monitor)
 		return 0;

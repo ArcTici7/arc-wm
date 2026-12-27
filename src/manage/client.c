@@ -4223,7 +4223,8 @@ void client_replace(Client *c, Client *w, bool is_group_change_member,
 		wlr_scene_node_set_enabled(&w->group_bar->scene->node, false);
 	}
 
-	wlr_scene_node_set_enabled(&w->jump_label_node->scene->node, false);
+	if (w->jump_label_node)
+		wlr_scene_node_set_enabled(&w->jump_label_node->scene->node, false);
 
 	c->tag_visible = w->tag_visible;
 	c->wsov_hidden = w->wsov_hidden;
@@ -4609,11 +4610,8 @@ void client_sync_layer(Client *c) {
 }
 
 bool client_wants_group_bar(Client *c) {
-	if (!c)
-		return false;
-	if (client_is_group_member(c))
-		return true;
-	return config.always_show_group_bar;
+	(void)c;
+	return false;
 }
 
 void client_add_group_bar(Client *c) {

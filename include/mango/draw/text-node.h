@@ -6,6 +6,7 @@
 #include <pango/pangocairo.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <stddef.h>
 
 #if defined(__has_include) && __has_include(<scenefx/types/wlr_scene.h>)
 #include <scenefx/types/wlr_scene.h>
@@ -135,49 +136,72 @@ typedef struct MangoBarDecoration {
 	bool close_cached_valid;
 } MangoBarDecoration;
 
-void mango_text_global_finish(void);
-MangoJumpLabel *mango_jump_label_node_create(struct wlr_scene_tree *parent,
-											 DecorateDrawData data);
-void mango_jump_label_node_destroy(MangoJumpLabel *node);
-void mango_jump_label_node_set_background(MangoJumpLabel *node, float r,
-										  float g, float b, float a);
-void mango_jump_label_node_set_border(MangoJumpLabel *node, float r, float g,
-									  float b, float a, int32_t width,
-									  int32_t radius);
-void mango_jump_label_node_set_padding(MangoJumpLabel *node, int32_t pad_x,
-									   int32_t pad_y);
-void mango_jump_label_node_update(MangoJumpLabel *node, const char *text,
-								  float scale);
+/* Title bars were removed. These no-ops keep callers compiling
+ * until their dead branches are removed. */
+static inline void mango_bar_decoration_apply_config(MangoBarDecoration *node, const DecorateDrawData *data) {
+	(void)node;
+	(void)data;
+}
+static inline bool mango_bar_decoration_close_contains(MangoBarDecoration *node, double lx, double ly) {
+	(void)node;
+	(void)lx;
+	(void)ly;
+	return false;
+}
+static inline void mango_bar_decoration_destroy(MangoBarDecoration *node) {
+	(void)node;
+}
+static inline void mango_bar_decoration_set_close(MangoBarDecoration *node, bool enabled, int32_t size, int32_t margin) {
+	(void)node;
+	(void)enabled;
+	(void)size;
+	(void)margin;
+}
+static inline void mango_bar_decoration_set_close_color(MangoBarDecoration *node, const float circle[4]) {
+	(void)node;
+	(void)circle;
+}
+static inline void mango_bar_decoration_set_close_hover(MangoBarDecoration *node, bool hover) {
+	(void)node;
+	(void)hover;
+}
+static inline void mango_bar_decoration_set_focus(MangoBarDecoration *node, bool focused) {
+	(void)node;
+	(void)focused;
+}
+static inline void mango_bar_decoration_set_size(MangoBarDecoration *node, int32_t width, int32_t height) {
+	(void)node;
+	(void)width;
+	(void)height;
+}
+static inline void mango_bar_decoration_update(MangoBarDecoration *node, const char *text, float scale) {
+	(void)node;
+	(void)text;
+	(void)scale;
+}
+static inline void mango_jump_label_node_apply_config(MangoJumpLabel *node, const DecorateDrawData *data) {
+	(void)node;
+	(void)data;
+}
+static inline void mango_jump_label_node_destroy(MangoJumpLabel *node) {
+	(void)node;
+}
+static inline void mango_text_global_finish(void) {
+}
+static inline MangoBarDecoration *mango_bar_decoration_create(void *cdata, uint32_t type, bool is_tab, struct wlr_scene_tree *parent, DecorateDrawData data, int32_t width, int32_t height) {
+	(void)cdata;
+	(void)type;
+	(void)is_tab;
+	(void)parent;
+	(void)data;
+	(void)width;
+	(void)height;
+	return NULL;
+}
+static inline MangoJumpLabel *mango_jump_label_node_create(struct wlr_scene_tree *parent, DecorateDrawData data) {
+	(void)parent;
+	(void)data;
+	return NULL;
+}
 
-MangoBarDecoration *mango_bar_decoration_create(void *cdata, uint32_t type,
-												bool is_tab,
-												struct wlr_scene_tree *parent,
-												DecorateDrawData data,
-												int32_t width, int32_t height);
-void mango_bar_decoration_destroy(MangoBarDecoration *node);
-void mango_bar_decoration_set_size(MangoBarDecoration *node, int32_t width,
-								   int32_t height);
-void mango_bar_decoration_update(MangoBarDecoration *node, const char *text,
-								 float scale);
-
-void mango_jump_label_node_set_focus(MangoJumpLabel *node, bool focused);
-void mango_bar_decoration_set_focus(MangoBarDecoration *node, bool focused);
-void mango_bar_decoration_set_center_secondary_line(MangoBarDecoration *node,
-													bool centered);
-
-void mango_bar_decoration_set_colors(MangoBarDecoration *node,
-									 const float fg[4], const float bg[4]);
-
-void mango_bar_decoration_set_close(MangoBarDecoration *node, bool enabled,
-									int32_t size, int32_t margin);
-void mango_bar_decoration_set_close_color(MangoBarDecoration *node,
-										  const float circle[4]);
-void mango_bar_decoration_set_close_hover(MangoBarDecoration *node, bool hover);
-bool mango_bar_decoration_close_contains(MangoBarDecoration *node, double lx,
-										 double ly);
-
-void mango_jump_label_node_apply_config(MangoJumpLabel *node,
-										const DecorateDrawData *data);
-void mango_bar_decoration_apply_config(MangoBarDecoration *node,
-									   const DecorateDrawData *data);
 #endif // jump_label_node_H

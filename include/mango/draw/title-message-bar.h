@@ -3,13 +3,25 @@
 
 #include "mango/common/types.h"
 
-/* One title_message_bar per monitor; it follows the focused client in
- * overcircle mode and the highlighted client below the switcher panel. */
-void title_message_bar_finish(Monitor *m);
-void title_message_bar_apply_config(Monitor *m);
-void title_message_bar_hide(Monitor *m);
-void title_message_bar_update(Monitor *m);
-void title_message_bar_update_geometry(Monitor *m);
-void title_message_bar_update_title(Client *c);
+/* Title bars were removed. These no-ops keep callers compiling
+ * until their dead branches are removed. */
+static inline void title_message_bar_finish(Monitor *m) {
+	(void)m;
+}
+static inline void title_message_bar_apply_config(Monitor *m) {
+	(void)m;
+}
+static inline void title_message_bar_hide(Monitor *m) {
+	(void)m;
+}
+static inline void title_message_bar_update(Monitor *m) {
+	(void)m;
+}
+static inline void title_message_bar_update_geometry(Monitor *m) {
+	(void)m;
+}
+static inline void title_message_bar_update_title(Client *c) {
+	(void)c;
+}
 
 #endif
