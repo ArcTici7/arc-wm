@@ -521,20 +521,12 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
 			(*arg).i = PREV;
 			(*arg).i2 = 1;
 		}
-	} else if (strcmp(func_name, "groupfocus") == 0) {
-		func = group_focus;
-		(*arg).i = parse_circle_direction(arg_value);
 	} else if (strcmp(func_name, "focusdir") == 0) {
 		func = focus_direction;
 		(*arg).i = parse_direction(arg_value);
 	} else if (strcmp(func_name, "focus_window_or_workspace") == 0) {
 		func = focus_window_or_workspace;
 		(*arg).i = parse_direction(arg_value);
-	} else if (strcmp(func_name, "groupjoin") == 0) {
-		func = group_join;
-		(*arg).i = parse_direction(arg_value);
-	} else if (strcmp(func_name, "groupleave") == 0) {
-		func = group_leave;
 	} else if (strcmp(func_name, "focusid") == 0) {
 		func = focus_by_id;
 	} else if (strcmp(func_name, "incnmaster") == 0) {

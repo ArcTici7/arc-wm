@@ -386,23 +386,6 @@ void client_group_join(Client *need_join_client, Client *need_replace_client) {
 	}
 }
 
-int32_t group_join(const Arg *arg) {
-
-	if (!server.selected_monitor)
-		return 0;
-
-	Client *need_join_client = arg->tc ? arg->tc : server.selected_monitor->sel;
-	if (!need_join_client || !need_join_client->mon)
-		return 0;
-
-	if (need_join_client->mon->isoverview)
-		return 0;
-
-	client_group_join(need_join_client, direction_select(arg));
-
-	return 0;
-}
-
 bool client_group_leave(Client *tc) {
 	if (!tc || !tc->mon || !tc->is_group_focus)
 		return false;
@@ -552,34 +535,6 @@ int32_t focus_stack(const Arg *arg) {
  * - already in overview: cycles windows of the current monitor in insertion
  * order and rearranges.
  */
-int32_t group_focus(const Arg *arg) {
-	Client *c = arg->tc ? arg->tc : server.selected_monitor->sel;
-	if (!c || !c->mon)
-		return 0;
-
-	if (!client_is_group_member(c)) {
-		return 0;
-	}
-
-	if (c->mon->isoverview)
-		return 0;
-
-	Client *tc = NULL;
-
-	if (arg->i == NEXT) {
-		tc = c->group_next;
-	} else {
-		tc = c->group_prev;
-	}
-
-	if (!tc)
-		return 0;
-
-	client_focus_group_member(tc);
-	arrange(tc->mon, false, false);
-	return 0;
-}
-
 int32_t inc_nmaster(const Arg *arg) {
 	if (!arg || !server.selected_monitor)
 		return 0;
