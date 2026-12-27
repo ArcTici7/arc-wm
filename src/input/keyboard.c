@@ -13,6 +13,7 @@
 #include "mango/manage/monitor.h"
 #include "mango/switcher/switcher.h"
 #include "mango/workspace_overview/workspace_overview.h"
+#include <wlr/types/wlr_seat.h>
 #include <wlr/backend/libinput.h>
 #include <wlr/interfaces/wlr_keyboard.h>
 #include <wlr/types/wlr_compositor.h>

@@ -27,6 +27,7 @@
 #include <scenefx/render/fx_renderer/fx_renderer.h>
 #include <scenefx/types/wlr_scene.h>
 #include <unistd.h>
+#include <wlr/types/wlr_seat.h>
 #include <wlr/backend.h>
 #include <wlr/backend/headless.h>
 #include <wlr/backend/session.h>
@@ -287,11 +288,6 @@ Monitor *monitor_at_point(double x, double y) {
 	return o ? o->data : NULL;
 }
 
-Monitor *get_monitor_nearest_to(int32_t lx, int32_t ly) {
-	double closest_x, closest_y;
-	wlr_output_layout_closest_point(server.output_layout, NULL, lx, ly,
-									&closest_x, &closest_y);
-
 static Monitor *output_from_wlr_output(struct wlr_output *wlr_output) {
 	Monitor *m = NULL;
 	wl_list_for_each(m, &server.monitors, link) {
@@ -301,6 +297,11 @@ static Monitor *output_from_wlr_output(struct wlr_output *wlr_output) {
 	}
 	return NULL;
 }
+
+Monitor *get_monitor_nearest_to(int32_t lx, int32_t ly) {
+	double closest_x, closest_y;
+	wlr_output_layout_closest_point(server.output_layout, NULL, lx, ly,
+									&closest_x, &closest_y);
 
 	return output_from_wlr_output(wlr_output_layout_output_at(
 		server.output_layout, closest_x, closest_y));

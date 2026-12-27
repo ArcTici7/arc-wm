@@ -12,6 +12,7 @@
 #include "mango/manage/monitor.h"
 #include "mango/workspace_overview/workspace_overview.h"
 #include <scenefx/types/wlr_scene.h>
+#include <wlr/types/wlr_seat.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_layer_shell_v1.h>
 #include <wlr/types/wlr_output.h>

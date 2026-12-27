@@ -22,7 +22,8 @@ build() {
     -Dwlroots:backends=drm,libinput -Dwlroots:renderers=gles2 \
     -Dwlroots:allocators=gbm -Dwlroots:xwayland=enabled \
     -Dscenefx:werror=false -Dscenefx:examples=false
-  meson compile -C "$srcdir/build"
+  # -k 0 reports every compile error, not only the first.
+  meson compile -C "$srcdir/build" --ninja-args=-k,0
 }
 
 package() {

@@ -10,6 +10,7 @@
 #include "mango/manage/layer.h"
 #include "mango/manage/misc.h"
 #include "mango/manage/monitor.h"
+#include <wlr/types/wlr_seat.h>
 
 struct MangoServer server = {
 	.child_pid = -1,
